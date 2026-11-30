@@ -27,7 +27,7 @@ export function AlertPopup({
 		if (Platform.OS === "web") {
 			setVisible(true);
 		} else {
-			console.log("aaa")
+
 			Alert.alert(
 				title,
 				message,
