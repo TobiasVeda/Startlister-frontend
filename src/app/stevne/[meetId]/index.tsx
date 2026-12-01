@@ -39,6 +39,7 @@ export interface Lists {
 	hasFinals:boolean;
 	hasSchedule:boolean;
 	hasClubsSwimmers:boolean;
+	hasLogin:boolean;
 	hasLivetiming:boolean;
 }
 export interface Document {
@@ -66,6 +67,7 @@ export const initialValue: MeetDetails = {
 		hasFinals: false,
 		hasSchedule: false,
 		hasClubsSwimmers: false,
+		hasLogin: false,
 		hasLivetiming: false,
 	},
 	documents: [],
@@ -103,6 +105,7 @@ export default function Index() {
 				{details?.lists?.hasFinals && <ListItem title={"Finalelister"} href={`${path}/finalelister`}/>}
 				{details?.lists?.hasSchedule && <ListItem title={"Tidsskjema"} href={`${path}/tidsskjema`}/>}
 				{details?.lists?.hasClubsSwimmers && <ListItem title={"Klubber & Personer"} href={`${path}/klubber`}/>}
+				{details?.lists?.hasLogin && <ListItem title={"Strykninger & Lagoppsett"} href={`${path}/strykningerlagoppsett`}/>}
 				{details?.lists?.hasLivetiming && <ListItem subtitle={"Coming Soon™"} title={"Livetiming"} href={`${path}/livetiming`}/>}
 
 				<SectionHeader title={"Eksterne Dokumenter og Koblinger"}/>

@@ -8,6 +8,7 @@ export const keyManualLightTheme:string = prefix + "manualLightTheme";
 export const keyUseAutoDarkTheme:string = prefix + "useAutoDarkTheme";
 export const keyManualColor:string = prefix + "manualColor";
 export const keyUseAutoColor:string = prefix + "useAutoColor";
+export const keyOpenLoginIn:string = prefix + "openLoginIn";
 
 // Lazy-load
 export const keyMeetList = prefix + "meetList";

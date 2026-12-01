@@ -1,14 +1,14 @@
 import {Avatar, FAB, Portal} from "react-native-paper";
 import React, {useMemo, useState} from "react";
-import {useRouter, useSegments} from "expo-router";
+import {useLocalSearchParams, useRouter, useSegments} from "expo-router";
 
 
 export default function NavFAB() {
 	const [open, setOpen] = useState<boolean>(false);
 	const router = useRouter();
 	const segments = useSegments();
-
-
+	const { meetId } = useLocalSearchParams<{meetId:string}>();
+	
 	const routes = useMemo(() => {
 
 		let routes = [];
@@ -32,7 +32,7 @@ export default function NavFAB() {
 			routes.push({
 				icon: 'abacus',
 				label: 'Stevnedetaljer',
-				onPress: () => router.dismissTo("/"),
+				onPress: () => router.dismissTo("/stevne/" + meetId),
 			});
 		}
 
