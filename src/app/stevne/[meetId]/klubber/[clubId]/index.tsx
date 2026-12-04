@@ -12,6 +12,7 @@ import {ExpandableListItem} from "@/components/ExpandableListItem";
 import SmallListItem from "@/components/SmallListItem";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keySwimmers} from "@/constants/storageKeys";
+import AppHeader from "@/components/AppHeader";
 
 
 export interface Club {
@@ -74,12 +75,11 @@ export default function Index() {
 
 	return (
 		<>
-
-			<Appbar.Header>
-				<Appbar.BackAction onPress={() => router.dismissTo(`/stevne/${meetId}/klubber`)} />
-				<Appbar.Content title="Personer" />
-				{isLoading && <View style={{paddingRight: 16}}><ActivityIndicator size={25}/></View>}
-			</Appbar.Header>
+			<AppHeader
+				backAction={() => router.dismissTo(`/stevne/${meetId}/klubber`)}
+				pageHeader={"Personer"}
+				isLoading={isLoading}
+			/>
 
 			<ScrollView>
 

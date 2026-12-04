@@ -7,6 +7,7 @@ import {Searchbar, useTheme} from 'react-native-paper';
 import { ActivityIndicator, Appbar } from 'react-native-paper';
 import {Dropdown} from "react-native-paper-dropdown";
 import {AlertPopup} from "@/components/alert";
+import AppHeader from "@/components/AppHeader";
 
 export interface Data {
     meets: Meet[];
@@ -58,12 +59,14 @@ export default function Index() {
     return (
         <>
             <AlertPopup storageKey={"startlister::alert"} title={"Viktig"} message={"Denne appen er under tidlig utvikling og kan se uferdig ut enkelte plasser. Informasjon vist i appen er stort sett riktig, men det er ingen garanti at den er 100% korrekt."}/>
-            <Appbar.Header>
-                <Appbar.Content title="Stevneoversikt" />
-                {isLoading && <View style={{paddingRight: 16}}><ActivityIndicator size={25}/></View>}
-            </Appbar.Header>
+
+            <AppHeader
+                pageHeader={"Stevneoversikt"}
+                isLoading={isLoading}
+                // drawerContent={<>bbbbb</>}
+            />
             
-                <View style={[styles.filters, {backgroundColor: theme.colors.surfaceVariant}]}>
+                <View style={[styles.filters, {backgroundColor: theme.colors.surfaceVariant, marginTop: -3}]}>
                     <View style={styles.search}>
                         <Searchbar
                             placeholder="Søk i stevner"

@@ -1,11 +1,5 @@
-import MeetList from "@/app/stevne";
+import MeetList from "@/app/stevne"
 
 export default function Index() {
-	
-	
-	return (
-		<>
-			<MeetList />
-		</>
-	);
+	return (<MeetList />);
 }

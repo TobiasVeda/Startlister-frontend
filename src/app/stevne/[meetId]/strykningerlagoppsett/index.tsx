@@ -8,6 +8,7 @@ import {keyClubs, keyOpenLoginIn} from "@/constants/storageKeys";
 import {ExpandableListItem} from "@/components/ExpandableListItem";
 import SmallListItem from "@/components/SmallListItem";
 import {useStorage} from "@/hooks/useStorage";
+import AppHeader from "@/components/AppHeader";
 
 export interface Club {
 	name:string;
@@ -67,11 +68,11 @@ export default function Index() {
 
 	return (
 		<>
-			<Appbar.Header>
-				<Appbar.BackAction onPress={() => router.dismissTo(`/stevne/${meetId}`)} />
-				<Appbar.Content title="Strykninger & Lagoppsett" />
-				{isLoading && <View style={{paddingRight: 16}}><ActivityIndicator size={25}/></View>}
-			</Appbar.Header>
+			<AppHeader
+				backAction={() => router.dismissTo(`/stevne/${meetId}`)}
+				pageHeader={"Strykninger & Lagoppsett"}
+				isLoading={isLoading}
+			/>
 
 			<View style={{flexDirection: "row"}}>
 				<Text>Åpne i:</Text>

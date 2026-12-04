@@ -8,6 +8,7 @@ import {ActivityIndicator, Appbar} from "react-native-paper";
 import Fetch from "@/utils/Fetch";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyClubs} from "@/constants/storageKeys";
+import AppHeader from "@/components/AppHeader";
 
 export interface Club {
     name:string;
@@ -29,12 +30,12 @@ export default function Index() {
 
     return (
         <>
-            <Appbar.Header>
-                <Appbar.BackAction onPress={() => router.dismissTo(`/stevne/${meetId}`)} />
-                <Appbar.Content title="Klubber" />
-                {isLoading && <View style={{paddingRight: 16}}><ActivityIndicator size={25}/></View>}
-            </Appbar.Header>
-
+            <AppHeader
+                backAction={() => router.dismissTo(`/stevne/${meetId}`)}
+                pageHeader={"Klubber"}
+                isLoading={isLoading}
+            />
+            
             <ScrollView>
                 {clubs.map((x:Club, i:number)=>(
                     <ListItem key={i} icon={"account-group-outline"} title={x.name} href={`${path}/${x.clubId}`}/>

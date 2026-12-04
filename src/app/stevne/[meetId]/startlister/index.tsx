@@ -14,6 +14,7 @@ import FloatingToggle from "@/components/FloatingToggle";
 import {constructSearchParams} from "@/utils/requestUtils";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyStartlists} from "@/constants/storageKeys";
+import AppHeader from "@/components/AppHeader";
 
 export interface Discipline {
     name:string;
@@ -52,6 +53,7 @@ export default function Index() {
         setIsLoading
     );
     const [groupByClass, setGroupByClass] = useState<boolean>(false);
+    const [search, setSearch] = useState("");
     let pageHeader:string = "Startlister";
     if (clubId) {
         pageHeader += " for klubb"
@@ -148,11 +150,14 @@ export default function Index() {
 
     return (
         <>
-            <Appbar.Header>
-                <Appbar.BackAction onPress={() => backAction()} />
-                <Appbar.Content title={pageHeader} />
-                {isLoading && <View style={{paddingRight: 16}}><ActivityIndicator size={25}/></View>}
-            </Appbar.Header>
+            <AppHeader
+                backAction={backAction}
+                pageHeader={pageHeader}
+                searchPlaceholder={"Søk i startlister"}
+                searchValue={search}
+                onSearchChange={setSearch}
+                isLoading={isLoading}
+            />
             
             <FloatingToggle text={"Vis startlisten klassevis"} value={groupByClass} onValueChange={setGroupByClass} />
             

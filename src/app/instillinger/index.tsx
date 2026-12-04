@@ -3,7 +3,8 @@ import React, {useState} from "react";
 import { useColorScheme, View, Text } from 'react-native';
 import {useThemeProvider} from "@/contexts/ThemeProvider";
 import ColorPicker from "@/components/ColorPicker";
-import {useRouter} from "expo-router";
+import {router, useRouter} from "expo-router";
+import AppHeader from "@/components/AppHeader";
 
 export default function Index() {
 	const { isDarkTheme, isSystemDarkTheme, currentColor, useAutoColor, hasMD3Support, useSystemDarkTheme, useDarkTheme, useLightTheme, useSystemColor, useManualColor } = useThemeProvider();
@@ -22,10 +23,11 @@ export default function Index() {
 	
 	return (
 		<>
-			<Appbar.Header>
-				<Appbar.BackAction onPress={() => router.back()} />
-				<Appbar.Content title="Instillinger" />
-			</Appbar.Header>
+			<AppHeader
+				backAction={() => router.back()}
+				pageHeader={"Instillinger"}
+				isLoading={false}
+			/>
 
 			{viewPicker && (
 				<Portal>

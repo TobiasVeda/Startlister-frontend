@@ -11,6 +11,7 @@ import {Collapsible} from "@/components/Collapsible";
 import {constructSearchParams} from "@/utils/requestUtils";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyFinals} from "@/constants/storageKeys";
+import AppHeader from "@/components/AppHeader";
 
 export interface Discipline {
     name:string;
@@ -42,6 +43,7 @@ export default function Index() {
     const [showDeletions, setShowDeletions] = useState<boolean>(false);
     const [showReserves, setShowReserves] = useState<boolean>(true);
     const [reserveCount, setReserveCount] = useState<number>(2);
+    const [search, setSearch] = useState("");
     
     let pageHeader:string = "Finalelister";
     if (clubId) { // If both, club will take priority (API behaviour)
@@ -134,11 +136,14 @@ export default function Index() {
     
     return (
         <>
-            <Appbar.Header>
-                <Appbar.BackAction onPress={() => backAction()} />
-                <Appbar.Content title={pageHeader} />
-                {isLoading && <View style={{paddingRight: 16}}><ActivityIndicator size={25}/></View>}
-            </Appbar.Header>
+            <AppHeader
+                backAction={backAction}
+                pageHeader={pageHeader}
+                searchPlaceholder={"Søk i finalelister"}
+                searchValue={search}
+                onSearchChange={setSearch}
+                isLoading={isLoading}
+            />
 
             <View style={styles.controls}>
                 <View style={styles.toggle}>

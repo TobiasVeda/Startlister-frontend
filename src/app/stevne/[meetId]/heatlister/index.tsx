@@ -4,12 +4,14 @@ import {Text, View, SectionList, FlatList} from "react-native";
 import {useAsync} from "@/hooks/useAsync";
 import { apiHeatlists } from "@/constants/backendEndpoints";
 import Fetch from "@/utils/Fetch";
-import {ActivityIndicator, Appbar} from "react-native-paper";
+import {ActivityIndicator, Appbar, Searchbar} from "react-native-paper";
 import HeatBlock from "@/components/HeatBlock";
 import {Collapsible} from "@/components/Collapsible";
 import {constructSearchParams} from "@/utils/requestUtils";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyHeatlists} from "@/constants/storageKeys";
+import LoadingBar from "@/components/LoadingBar";
+import AppHeader from "@/components/AppHeader";
 
 export interface Discipline {
     name:string,
@@ -45,6 +47,7 @@ export default function Index() {
         [],
         setIsLoading
     );
+    const [search, setSearch] = useState("");
     let pageHeader:string = "Heatlister";
     if (clubId) {
         pageHeader += " for klubb"
@@ -52,9 +55,46 @@ export default function Index() {
         pageHeader += " for person"
     }
     
+    const filterHeats = (search:string, heats:Heat[]) => {
+        return heats.filter((x) => {
+            
+        })
+    };
+    const hasQuery = (search:string, starts:Start[]) => {
+        return starts.filter((x) => {
+            return JSON.stringify(x).toLowerCase().includes(search.toLowerCase());
+        });
+    };
+    
     const DATA = useMemo(() => {
-        return heatlists;
-    }, [heatlists]);
+        
+        const disciplineFilter = heatlists.filter((x) => {
+            return x.name.toLowerCase().includes(search.toLowerCase());
+        });
+        // Match with a discipline name, return all heats in matched discipline
+        if (disciplineFilter.length > 0) {
+            return disciplineFilter;
+        }
+        
+        const heatFilter:Discipline[] = heatlists.flatMap((x) => {
+
+            const newHeats = x.heats.filter((y) => {
+                return JSON.stringify(y).toLowerCase().includes(search.toLowerCase());
+            })
+            // Only keep a discipline if it contains any heats after filtering
+            if (newHeats.length > 0) {
+                return {
+                    ...x,
+                    heats: newHeats,
+                }
+            }
+            return [];
+        });
+        
+        // Return only heats with a match
+        return heatFilter;
+        
+    }, [heatlists, search]);
     
     
 
@@ -83,14 +123,19 @@ export default function Index() {
             router.dismissTo(`/stevne/${meetId}`)
         }
     }
+    
+
 
     return (
         <>
-            <Appbar.Header>
-                <Appbar.BackAction onPress={() => backAction()} />
-                <Appbar.Content title={pageHeader} />
-                {isLoading && <View style={{paddingRight: 16}}><ActivityIndicator size={25}/></View>}
-            </Appbar.Header>
+            <AppHeader 
+                backAction={backAction}
+                pageHeader={pageHeader}
+                searchPlaceholder={"Søk i heatlister"}
+                searchValue={search}
+                onSearchChange={setSearch}
+                isLoading={isLoading}            
+            />
             
             <FlatList
                 data={DATA}

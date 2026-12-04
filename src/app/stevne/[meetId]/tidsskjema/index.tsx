@@ -11,6 +11,7 @@ import {ExpandableListItem} from "@/components/ExpandableListItem";
 import {Collapsible} from "@/components/Collapsible";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keySchedule} from "@/constants/storageKeys";
+import AppHeader from "@/components/AppHeader";
 
 export interface Session {
     name:string;
@@ -71,11 +72,11 @@ export default function Index() {
     
     return (
         <>
-            <Appbar.Header>
-                <Appbar.BackAction onPress={() => router.dismissTo(`/stevne/${meetId}`)} />
-                <Appbar.Content title="Tidsskjema" />
-                {isLoading && <View style={{paddingRight: 16}}><ActivityIndicator size={25}/></View>}
-            </Appbar.Header>
+            <AppHeader
+                backAction={() => router.dismissTo(`/stevne/${meetId}`)}
+                pageHeader={"Tidsskjema"}
+                isLoading={isLoading}
+            />
 
             <FlatList
                 data={DATA} 

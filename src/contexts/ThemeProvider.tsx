@@ -13,7 +13,7 @@ export const ThemeProvider = ({ children }:any) => {
 	
 	// Light/dark toggle
 	const [isDarkTheme, setIsDarkTheme] = useStorage<boolean>(keyManualDarkTheme,false);
-	const [isSystemDarkTheme, setIsSystemDarkTheme] = useStorage<boolean>(keyUseAutoDarkTheme, true);
+	const [isSystemDarkTheme, setIsSystemDarkTheme] = useStorage<boolean>(keyUseAutoDarkTheme, false);
 	const colorScheme = useColorScheme();
 		
 	// Color of the theme + toggle
@@ -22,7 +22,7 @@ export const ThemeProvider = ({ children }:any) => {
 	const { theme, updateTheme, resetTheme } = useMaterial3Theme({fallbackSourceColor: currentColor});
 	const hasMD3Support:boolean = isDynamicThemeSupported; // Used to hide "Enable MD3" toggle
 
-	
+	// theme.dark.err
 	// useEffect(() => {
 	// 	if (useAutoColor) {
 	// 		resetTheme();

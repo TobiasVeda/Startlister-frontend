@@ -13,6 +13,7 @@ import CollapsibleSecondary from "@/components/CollapsibleSecondary";
 import {constructSearchParams} from "@/utils/requestUtils";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyResults} from "@/constants/storageKeys";
+import AppHeader from "@/components/AppHeader";
 
 
 export interface Discipline {
@@ -52,6 +53,7 @@ export default function Index() {
         [],
         setIsLoading
     );
+    const [search, setSearch] = useState("");
     
     const [groupByClass, setGroupByClass] = useState<boolean>(true);
     let pageHeader:string = "Resultater";
@@ -150,12 +152,15 @@ export default function Index() {
     
     return (
         <>
-
-            <Appbar.Header>
-                <Appbar.BackAction onPress={() => backAction()} />
-                <Appbar.Content title={pageHeader} />
-                {isLoading && <View style={{paddingRight: 16}}><ActivityIndicator size={25}/></View>}
-            </Appbar.Header>
+            <AppHeader
+                backAction={backAction}
+                pageHeader={pageHeader}
+                hasSearch
+                searchPlaceholder={"Søk i resultater"}
+                searchValue={search}
+                onSearchChange={setSearch}
+                isLoading={isLoading}
+            />
 
             <FloatingToggle text={"Vis resultater klassevis"} value={groupByClass} onValueChange={setGroupByClass} />
 

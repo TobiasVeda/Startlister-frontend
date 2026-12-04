@@ -13,6 +13,8 @@ import Fetch from "@/utils/Fetch";
 import {HeaderBackButton} from "expo-router/react-navigation";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyMeetDetails} from "@/constants/storageKeys";
+import LoadingBar from "@/components/LoadingBar";
+import AppHeader from "@/components/AppHeader";
 
 
 export interface MeetDetails {
@@ -88,11 +90,11 @@ export default function Index() {
 
 	return (
 		<>
-			<Appbar.Header>
-				<Appbar.BackAction onPress={() => router.dismissTo("/")} />
-				<Appbar.Content title="Stevnedetaljer" />
-				{isLoading && <View style={{paddingRight: 16}}><ActivityIndicator size={25}/></View>}
-			</Appbar.Header>
+			<AppHeader
+				backAction={() => router.dismissTo("/")}
+				pageHeader={"Stevnedetaljer"}
+				isLoading={isLoading}
+			/>
 			
 			<ScrollView>
 
