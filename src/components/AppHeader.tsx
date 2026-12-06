@@ -38,22 +38,19 @@ export default function AppHeader(props:Props) {
 		isLoadingError = false,
 		loadingErrorMessage = "Loading Error",
 		onLoadingErrorDismiss = ()=>null,
-		
-		drawerContent,
 	} = props;
 	const [showSearch, setShowSearch] = useState(false);
-	const [active, setActive] = React.useState('');
 	const [open, setOpen] = useState<boolean>(false);
-	const theme = useTheme();
-	const insets = useSafeAreaInsets();
+	
+	const enableSearch = searchPlaceholder !== undefined && searchValue !== undefined && onSearchChange !== undefined;
 	
 	return (
 			<>
 	
-			<Appbar.Header>
+			<Appbar.Header mode={"small"}>
 				{backAction ? <Appbar.BackAction onPress={() => backAction()}/> : <View style={{width: 24}}></View>}
 	
-				{(showSearch && searchPlaceholder && searchValue && onSearchChange) ? (
+				{(showSearch && enableSearch) ? (
 					<>
 						<Searchbar
 							placeholder={searchPlaceholder}
@@ -73,49 +70,12 @@ export default function AppHeader(props:Props) {
 				) : (
 					<>
 						<Appbar.Content title={pageHeader} />
-						{searchPlaceholder && searchValue && onSearchChange && <Appbar.Action icon="magnify" onPress={() => setShowSearch(true)}/>}
-						{drawerContent && <Appbar.Action icon="dots-vertical" style={{marginLeft: -5}} onPress={() => setOpen(true)}/>}
+						{enableSearch && <Appbar.Action icon="magnify" onPress={() => setShowSearch(true)}/>}
+						{false && <Appbar.Action icon="dots-vertical" style={{marginLeft: -5}} onPress={() => setOpen(true)}/>}
 					</>
 				)}
 			</Appbar.Header>
 			<LoadingBar visible={isLoading} showError={isLoadingError} errorText={loadingErrorMessage} onDismiss={onLoadingErrorDismiss} />
-
-				<Portal>
-					{open && (
-						<>
-							<Animated.View
-								entering={FadeIn.duration(200)}
-								exiting={FadeOut.duration(150)}
-								style={[styles.backdrop, { backgroundColor: theme.colors.backdrop }]}
-							>
-								<Pressable style={styles.fill} onPress={() => setOpen(false)} />
-							</Animated.View>
-
-							<Animated.View
-								entering={SlideInRight.duration(220)}
-								exiting={SlideOutRight.duration(180)}
-								style={styles.panel}
-							>
-								<Surface
-									elevation={3}
-									style={[
-										styles.surface,
-										{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 },
-									]}
-								>
-									{drawerContent && (
-
-										<Drawer.Section title={pageHeader}>
-											{drawerContent}
-										</Drawer.Section>
-										
-									)}
-									
-								</Surface>
-							</Animated.View>
-						</>
-					)}
-				</Portal>
 				
 		</>
 	);

@@ -52,32 +52,49 @@ export default function Index() {
         pageHeader += " for person"
     }
     
-    const DATA = useMemo(() => {
+    const DATA:Discipline[] = useMemo(() => {
+
+        let newFilter:Discipline[] = finals;
+        const disciplineFilter:Discipline[] = finals.filter((x:Discipline) => {
+            return x.name.toLowerCase().includes(search.toLowerCase());
+        });
+
+        if (disciplineFilter.length > 0) {
+            newFilter = disciplineFilter;
+        }
         
-        return finals.map((x:Discipline) => {
+        return newFilter.flatMap((x:Discipline) => {
             let currReserveCount = 0;
-            return {
-                name: x.name,
-                entries: x.entries.filter((y:Entry) => {
-                    
-                    if (y.comment === "Strøket" && !showDeletions) {
+            
+            const newEntries = x.entries.filter((y:Entry) => {
+                if (!JSON.stringify(y).toLowerCase().includes(search.toLowerCase())) {
+                    return false;
+                }
+                if (y.comment === "Strøket" && !showDeletions) {
+                    return false;
+                } else if (y.comment === "Reserve") {
+                    if (!showReserves) {
                         return false;
-                    } else if (y.comment === "Reserve") {
-                        if (!showReserves) {
-                            return false;
-                        } else if (currReserveCount >= reserveCount && reserveCount !== -1) {
-                            return false;
-                        } else {
-                            ++currReserveCount;
-                            return true;
-                        }
+                    } else if (currReserveCount >= reserveCount && reserveCount !== -1) {
+                        return false;
+                    } else {
+                        ++currReserveCount;
+                        return true;
                     }
-                    return true;
-                })
+                }
+                return true;
+            })
+            
+            if (newEntries.length > 0) {
+                return {
+                    name: x.name,
+                    entries: newEntries
+                }
             }
+            return [];            
         });
         
-    }, [finals, showDeletions, showReserves, reserveCount]);
+    }, [finals, showDeletions, showReserves, reserveCount, search]);
     
     const reserveCountSubtitle = () => {
         if (reserveCount === 0) {
@@ -179,6 +196,7 @@ export default function Index() {
             <FlatList
                 data={DATA}
                 renderItem={({item}) => renderDiscipline(item)}
+                contentContainerStyle={{paddingBottom: 100}}
             />
              
         </>

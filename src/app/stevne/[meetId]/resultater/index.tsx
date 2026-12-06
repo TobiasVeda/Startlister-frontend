@@ -14,6 +14,7 @@ import {constructSearchParams} from "@/utils/requestUtils";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyResults} from "@/constants/storageKeys";
 import AppHeader from "@/components/AppHeader";
+import {Start} from "@/app/stevne/[meetId]/startlister";
 
 
 export interface Discipline {
@@ -62,10 +63,35 @@ export default function Index() {
     } else if (swimmerId) {
         pageHeader += " for person"
     }
-    
-    const DATA_NO_CLASS = useMemo(() => {
-        return startlists;
-    }, [startlists]);
+
+    const DATA_NO_CLASS:Discipline[] = useMemo(() => {
+
+        const disciplineFilter = startlists.filter((x:Discipline) => {
+            return x.name.toLowerCase().includes(search.toLowerCase());
+        });
+        // Match with a discipline name, return all heats in matched discipline
+        if (disciplineFilter.length > 0) {
+            return disciplineFilter;
+        }
+
+        const startFilter:Discipline[] = startlists.flatMap((x:Discipline) => {
+
+            const newStarts:Result[] = x.results.filter((y:Result) => {
+                return JSON.stringify(y).toLowerCase().includes(search.toLowerCase());
+            })
+            // Only keep a discipline if it contains any heats after filtering
+            if (newStarts.length > 0) {
+                return {
+                    ...x,
+                    results: newStarts,
+                }
+            }
+            return [];
+        });
+
+        return startFilter;
+
+    }, [startlists, search]);
 
     const DATA_CLASS:DisciplineClass[] = useMemo(() => {
 
@@ -94,6 +120,66 @@ export default function Index() {
         });
 
     }, [startlists]);
+
+
+    const DATA_CLASS_FILTERED:DisciplineClass[] = useMemo(() => {
+
+        if (!groupByClass) {
+            return DATA_CLASS;
+        }
+
+        const disciplineFilter:DisciplineClass[] = DATA_CLASS.filter((x:DisciplineClass) => {
+            return x.name.toLowerCase().includes(search.toLowerCase());
+        });
+        if (disciplineFilter.length > 0) {
+            return disciplineFilter;
+        }
+
+
+        const classFilter:DisciplineClass[] = DATA_CLASS.flatMap((x:DisciplineClass) => {
+
+            const newClasses:Class[] = x.class.filter((y:Class) => {
+                return y.name.toLowerCase().includes(search.toLowerCase());
+            });
+            if (newClasses.length > 0) {
+                return {
+                    ...x,
+                    class: newClasses
+                }
+            }
+            return [];
+        });
+        if (classFilter.length > 0) {
+            return classFilter;
+        }
+
+
+        const startFilter:DisciplineClass[] = DATA_CLASS.flatMap((x:DisciplineClass) => {
+
+            const newClasses:Class[] = x.class.flatMap((y:Class) => {
+                const newStarts = y.results.filter((z:Result) => {
+                    return JSON.stringify(z).toLowerCase().includes(search.toLowerCase());
+                })
+                if (newStarts.length > 0) {
+                    return {
+                        ...y,
+                        results: newStarts
+                    }
+                }
+                return [];
+            });
+
+            if (newClasses.length > 0) {
+                return {
+                    ...x,
+                    class: newClasses
+                }
+            }
+            return [];
+        });
+
+        return startFilter;
+    }, [startlists, search]);
 
     
     
@@ -155,7 +241,6 @@ export default function Index() {
             <AppHeader
                 backAction={backAction}
                 pageHeader={pageHeader}
-                hasSearch
                 searchPlaceholder={"Søk i resultater"}
                 searchValue={search}
                 onSearchChange={setSearch}
@@ -168,12 +253,14 @@ export default function Index() {
                 <FlatList 
                     data={DATA_NO_CLASS}
                     renderItem={({item}) => renderNoClass(item)}
+                    contentContainerStyle={{paddingTop: 50, paddingBottom: 100}}
                 />
             )}
             {groupByClass && (
                 <FlatList
-                    data={DATA_CLASS}
+                    data={DATA_CLASS_FILTERED}
                     renderItem={({item}) => renderClass(item)}
+                    contentContainerStyle={{paddingTop: 50, paddingBottom: 100}}
                 />
             )}
 

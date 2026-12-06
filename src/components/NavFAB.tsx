@@ -66,17 +66,9 @@ export default function NavFAB() {
 	};
 	
 	return (
-		<Portal>
-			{/*<FAB.Group*/}
-			{/*	// label={"Naviger"}*/}
-			{/*	open={open}*/}
-			{/*	visible*/}
-			{/*	icon={open ? 'close-circle-outline' : 'circle-expand'}*/}
-			{/*	actions={routes}*/}
-			{/*	onStateChange={() => {setOpen(!open)}}*/}
-			{/*/>*/}
+		<>
 			{singleFAB()}
-		</Portal>
+		</>
 	);
 }
 
@@ -85,6 +77,6 @@ const styles = StyleSheet.create({
 		position: 'absolute',
 		margin: 16,
 		right: 0,
-		bottom: 73,
+		bottom: 0,
 	},
 })

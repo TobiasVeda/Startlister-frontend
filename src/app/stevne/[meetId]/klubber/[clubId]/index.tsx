@@ -51,6 +51,13 @@ export default function Index() {
 		},
 		setIsLoading
 	);
+	const [search, setSearch] = useState("");
+	
+	const DATA = useMemo(() => {
+		return swimmers.swimmers.filter((x) => {
+			return x.name.toLowerCase().toLowerCase().includes(search.toLowerCase());
+		})
+	}, [swimmers, search]);
 	
 	const isSquared = useMemo(() => {
 		return [
@@ -77,11 +84,16 @@ export default function Index() {
 		<>
 			<AppHeader
 				backAction={() => router.dismissTo(`/stevne/${meetId}/klubber`)}
-				pageHeader={"Personer"}
+				pageHeader={"Utøvere"}
+				searchPlaceholder={"Søk i utøvere"}
+				searchValue={search}
+				onSearchChange={setSearch}
 				isLoading={isLoading}
 			/>
-
-			<ScrollView>
+						
+			<ScrollView
+				contentContainerStyle={{paddingBottom: 100}}
+			>
 
 				<SectionHeader title={swimmers.clubName}/>
 				{swimmers.hasStartlists && <ListItem title={`Startlister for ${swimmers.clubName}`} href={`/stevne/${meetId}/startlister/${constructSearchParams([{key: "clubId", value: clubId}])}`}/>}
@@ -90,7 +102,7 @@ export default function Index() {
 				{swimmers.hasFinals && <ListItem title={`Finalelister for ${swimmers.clubName}`} href={`/stevne/${meetId}/finalelister/${constructSearchParams([{key: "clubId", value: clubId}])}`}/>}
 
 				<SectionHeader title={"Utøvere"}/>
-				{swimmers.swimmers.map((x:Swimmer, i) => (
+				{DATA.map((x:Swimmer, i) => (
 					<ExpandableListItem title={x.name}>
 							<View style={{justifyContent: "space-between", flexDirection: "column"}}>
 								{x.hasStartlists && <SmallListItem squareTop={isSquared[0].top} squareBottom={isSquared[0].bottom} title={`Startlister for ${x.name}`} href={`/stevne/${meetId}/startlister/${constructSearchParams([{key: "swimmerId", value: `${x.swimmerId}`}])}`}/>}
@@ -102,6 +114,7 @@ export default function Index() {
 				))}
 			
 			</ScrollView>
+			
 		</>
 	);
 }

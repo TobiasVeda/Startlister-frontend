@@ -81,6 +81,8 @@ export default function Index() {
             <FlatList
                 data={DATA} 
                 renderItem={({item, index}) => renderSession(item, index)}
+                contentContainerStyle={{paddingBottom: 100}}
+                
             />
 
         </>

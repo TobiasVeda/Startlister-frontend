@@ -96,7 +96,9 @@ export default function Index() {
 				isLoading={isLoading}
 			/>
 			
-			<ScrollView>
+			<ScrollView
+				contentContainerStyle={{paddingBottom: 100}}
+			>
 
 				<MeetDetails data={details?.data}/>
 

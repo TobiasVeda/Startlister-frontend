@@ -5,6 +5,7 @@ import NavFAB from "@/components/NavFAB";
 import NavBar from "@/components/NavBar";
 import {GestureHandlerRootView} from "react-native-gesture-handler";
 import {useTheme} from "react-native-paper";
+import {View} from "react-native";
 
 function RootStack() {
     const theme = useTheme();
@@ -19,8 +20,10 @@ export default function RootLayout() {
         // includes PaperProvider
         <ThemeProvider>
             <GestureHandlerRootView>
-                <RootStack />
-                <NavFAB /> {/*Portal*/}
+                <View style={{ flex: 1 }}>
+                    <RootStack />
+                    <NavFAB /> {/*Portal*/}
+                </View>
                 <NavBar />
             </GestureHandlerRootView>
         </ThemeProvider>

@@ -2,6 +2,7 @@ import {StyleSheet, Text, View} from "react-native";
 import {Card, Portal, Switch, useTheme} from "react-native-paper";
 import React from "react";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
+import {useIsFocused} from "expo-router";
 
 export interface Props {
 	text:string;
@@ -13,6 +14,11 @@ export default function FloatingToggle(props:Props) {
 	const { text, value, onValueChange } = props;
 	const insets = useSafeAreaInsets();
 	const theme = useTheme();
+	const isFocused = useIsFocused();
+
+	if (!isFocused) {
+		return null;
+	}
 	
 	return (
 		<Portal>
@@ -38,6 +44,7 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 10,
+		height: 30,
 		marginVertical: 4,
 		paddingLeft: 16,
 		paddingRight: 12,

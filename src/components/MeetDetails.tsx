@@ -39,12 +39,12 @@ export function MeetDetails(props:Props) {
                         </View>}
 					{(from !== to) && <>
                         <View style={table.row}>
-                            <Text variant="labelMedium" style={[{color: theme.colors.primary, fontWeight: "bold"}, table.label]}>Til dato</Text>
-                            <Text variant="labelMedium" numberOfLines={1} style={table.value}>{to ?? blank}</Text>
-                        </View>
-                        <View style={table.row}>
                             <Text variant="labelMedium" style={[{color: theme.colors.primary, fontWeight: "bold"}, table.label]}>Fra dato</Text>
                             <Text variant="labelMedium" numberOfLines={1} style={table.value}>{from ?? blank}</Text>
+                        </View>
+                        <View style={table.row}>
+                            <Text variant="labelMedium" style={[{color: theme.colors.primary, fontWeight: "bold"}, table.label]}>Til dato</Text>
+                            <Text variant="labelMedium" numberOfLines={1} style={table.value}>{to ?? blank}</Text>
                         </View>
                     </>}
 					<View style={table.row}>

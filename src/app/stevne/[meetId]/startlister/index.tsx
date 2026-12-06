@@ -3,12 +3,8 @@ import {router, Stack, useLocalSearchParams} from "expo-router";
 import {Text, SectionList, View, StyleSheet, FlatList, ScrollView} from "react-native";
 import {useAsync} from "@/hooks/useAsync";
 import {apiStartlists} from "@/constants/backendEndpoints";
-import Fetch from "@/utils/Fetch";
-import {SectionHeader} from "@/components/SectionHeader";
-import {ActivityIndicator, Appbar, Card, Portal, Switch, useTheme} from "react-native-paper";
 import {StartListItem} from "@/components/StartListItem";
 import {Collapsible} from "@/components/Collapsible";
-import {useSafeAreaInsets} from "react-native-safe-area-context";
 import CollapsibleSecondary from "@/components/CollapsibleSecondary";
 import FloatingToggle from "@/components/FloatingToggle";
 import {constructSearchParams} from "@/utils/requestUtils";
@@ -61,9 +57,34 @@ export default function Index() {
         pageHeader += " for person"
     }
     
-    const DATA_NO_CLASS = useMemo(() => {
-        return startlists;
-    }, [startlists]);
+    const DATA_NO_CLASS:Discipline[] = useMemo(() => {
+
+        const disciplineFilter = startlists.filter((x:Discipline) => {
+            return x.name.toLowerCase().includes(search.toLowerCase());
+        });
+        // Match with a discipline name, return all heats in matched discipline
+        if (disciplineFilter.length > 0) {
+            return disciplineFilter;
+        }
+
+        const startFilter:Discipline[] = startlists.flatMap((x:Discipline) => {
+
+            const newStarts:Start[] = x.starts.filter((y:Start) => {
+                return JSON.stringify(y).toLowerCase().includes(search.toLowerCase());
+            })
+            // Only keep a discipline if it contains any heats after filtering
+            if (newStarts.length > 0) {
+                return {
+                    ...x,
+                    starts: newStarts,
+                }
+            }
+            return [];
+        });
+        
+        return startFilter;
+        
+    }, [startlists, search]);
 
     const DATA_CLASS:DisciplineClass[] = useMemo(() => {
 
@@ -92,6 +113,66 @@ export default function Index() {
         });
 
     }, [startlists]);
+    
+    
+    const DATA_CLASS_FILTERED:DisciplineClass[] = useMemo(() => {
+        
+        if (!groupByClass) {
+            return DATA_CLASS;
+        }
+        
+        const disciplineFilter:DisciplineClass[] = DATA_CLASS.filter((x:DisciplineClass) => {
+            return x.name.toLowerCase().includes(search.toLowerCase());
+        });
+        if (disciplineFilter.length > 0) {
+            return disciplineFilter;
+        }
+
+        
+        const classFilter:DisciplineClass[] = DATA_CLASS.flatMap((x:DisciplineClass) => {
+            
+            const newClasses:Class[] = x.class.filter((y:Class) => {
+                return y.name.toLowerCase().includes(search.toLowerCase());
+            });
+            if (newClasses.length > 0) {
+                return {
+                    ...x,
+                    class: newClasses
+                }
+            }
+            return [];
+        });
+        if (classFilter.length > 0) {
+            return classFilter;
+        }
+        
+        
+        const startFilter:DisciplineClass[] = DATA_CLASS.flatMap((x:DisciplineClass) => {
+            
+            const newClasses:Class[] = x.class.flatMap((y:Class) => {
+                const newStarts = y.starts.filter((z:Start) => {
+                    return JSON.stringify(z).toLowerCase().includes(search.toLowerCase());
+                })
+                if (newStarts.length > 0) {
+                    return {
+                        ...y,
+                        starts: newStarts
+                    }
+                }
+                return [];
+            });
+
+            if (newClasses.length > 0) {
+                return {
+                    ...x,
+                    class: newClasses
+                }
+            }
+            return [];
+        });
+        
+        return startFilter;
+    }, [startlists, search]);
     
     
     
@@ -165,12 +246,14 @@ export default function Index() {
                 <FlatList 
                     data={DATA_NO_CLASS}
                     renderItem={({item}) => renderNoClass(item)}
+                    contentContainerStyle={{paddingTop: 50, paddingBottom: 100}}
                 />
             )}
             {groupByClass && (
                 <FlatList
-                    data={DATA_CLASS}
+                    data={DATA_CLASS_FILTERED}
                     renderItem={({item, index}) => renderClass(item, index)}
+                    contentContainerStyle={{paddingTop: 50, paddingBottom: 100}}
                 />
             )}
 

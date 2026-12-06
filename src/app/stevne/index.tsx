@@ -4,8 +4,7 @@ import {useAsync} from "@/hooks/useAsync";
 import {apiMeetList} from "@/constants/backendEndpoints";
 import {MeetListItem} from "@/components/MeetListItem";
 import {Searchbar, useTheme} from 'react-native-paper';
-import { ActivityIndicator, Appbar } from 'react-native-paper';
-import {Dropdown} from "react-native-paper-dropdown";
+import {Dropdown, Option} from "react-native-paper-dropdown";
 import {AlertPopup} from "@/components/alert";
 import AppHeader from "@/components/AppHeader";
 
@@ -25,7 +24,6 @@ export default function Index() {
     const currYear:string = new Date().getFullYear().toString();
     const [search, setSearch] = useState("");
     const [selectedYear, setSelectedYear] = useState<string>(currYear);
-    const [dropdownOptions, setDropdownOptions] = useState<{label:string; value:string;}[]>([{label: currYear, value:currYear}]);
     const [meet, setMeet] = useState<Data>({meets:[], validYears:[]});
     const [isLoading, setIsLoading] = useState(true);
     const theme = useTheme();
@@ -46,15 +44,12 @@ export default function Index() {
     }, [selectedYear]);
     
 
-    useEffect(() => {
-        const OPTIONS = meet.validYears.map((year) => ({
+    const OPTIONS:Option[] = useMemo(() => {
+        return meet.validYears.map((year) => ({
             label: String(year),
             value: String(year),
         }));
-        setDropdownOptions(OPTIONS);
     }, [meet.validYears]);
-
-
     
     return (
         <>
@@ -63,7 +58,6 @@ export default function Index() {
             <AppHeader
                 pageHeader={"Stevneoversikt"}
                 isLoading={isLoading}
-                // drawerContent={<>bbbbb</>}
             />
             
                 <View style={[styles.filters, {backgroundColor: theme.colors.surfaceVariant, marginTop: -3}]}>
@@ -82,7 +76,7 @@ export default function Index() {
                         <Dropdown
                             label="År"
                             placeholder="Velg år"
-                            options={dropdownOptions}
+                            options={OPTIONS}
                             value={selectedYear}
                             onSelect={(val) => {
                                 if (val) {
@@ -99,6 +93,7 @@ export default function Index() {
                     data={DATA}
                     keyExtractor={(item, index) => index.toString()}
                     renderItem={({item}) => (<MeetListItem data={item} />)}
+                    contentContainerStyle={{paddingBottom: 100}}
                 />
                 
         </>

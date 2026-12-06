@@ -1,6 +1,6 @@
-import React, {useState} from "react";
+import React, {useMemo, useState} from "react";
 import {router, Stack, useLocalSearchParams } from "expo-router";
-import {Text, View, ScrollView} from "react-native";
+import {Text, View, ScrollView, FlatList} from "react-native";
 import {apiClubs} from "@/constants/backendEndpoints";
 import {ActivityIndicator, Appbar, Button} from "react-native-paper";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
@@ -33,6 +33,14 @@ export default function Index() {
 		[],
 		setIsLoading
 	);
+	const [search, setSearch] = useState("");
+
+	const DATA = useMemo(() => {
+		return clubs.filter((x:Club) => {
+			return x.name.toLowerCase().includes(search.toLowerCase());
+
+		})
+	}, [clubs, search]);
 
 	const redirectUrl = (list:Lists, clubId:number) => {
 		
@@ -71,6 +79,9 @@ export default function Index() {
 			<AppHeader
 				backAction={() => router.dismissTo(`/stevne/${meetId}`)}
 				pageHeader={"Strykninger & Lagoppsett"}
+				searchPlaceholder={"Søk i klubber"}
+				searchValue={search}
+				onSearchChange={setSearch}
 				isLoading={isLoading}
 			/>
 
@@ -96,19 +107,21 @@ export default function Index() {
 				</Button>
 			</View>
 			
-			{/*TODO: FlatList/SectionList*/}
-			<ScrollView>
-				{clubs.map((x:Club, i:number)=>(
-					<ExpandableListItem key={i} title={x.name}>
+			<FlatList 
+				data={DATA}
+				renderItem={({item}) => (
+					<ExpandableListItem title={item.name}>
 						<View>
-							<SmallListItem squareBottom title={"Strykninger"} externHref={redirectUrl(Lists.strykninger, x.clubId)}/>
-							<SmallListItem squareTop squareBottom title={"Vis strykninger"} externHref={redirectUrl(Lists.visstrykninger, x.clubId)}/>
-							<SmallListItem squareTop squareBottom title={"Lagoppsett"} externHref={redirectUrl(Lists.lagoppsett, x.clubId)}/>
-							<SmallListItem squareTop title={"Vis lagoppsett"} externHref={redirectUrl(Lists.vislagoppsett, x.clubId)}/>
+							<SmallListItem squareBottom title={"Strykninger"} externHref={redirectUrl(Lists.strykninger, item.clubId)}/>
+							<SmallListItem squareTop squareBottom title={"Vis strykninger"} externHref={redirectUrl(Lists.visstrykninger, item.clubId)}/>
+							<SmallListItem squareTop squareBottom title={"Lagoppsett"} externHref={redirectUrl(Lists.lagoppsett, item.clubId)}/>
+							<SmallListItem squareTop title={"Vis lagoppsett"} externHref={redirectUrl(Lists.vislagoppsett, item.clubId)}/>
 						</View>
 					</ExpandableListItem>
-				))}
-			</ScrollView>
+				)}
+				contentContainerStyle={{paddingBottom: 100}}
+				
+			/>
 		</>
 	);
 }

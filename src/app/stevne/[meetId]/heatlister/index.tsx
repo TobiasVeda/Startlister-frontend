@@ -68,7 +68,7 @@ export default function Index() {
     
     const DATA = useMemo(() => {
         
-        const disciplineFilter = heatlists.filter((x) => {
+        const disciplineFilter = heatlists.filter((x:Discipline) => {
             return x.name.toLowerCase().includes(search.toLowerCase());
         });
         // Match with a discipline name, return all heats in matched discipline
@@ -76,7 +76,7 @@ export default function Index() {
             return disciplineFilter;
         }
         
-        const heatFilter:Discipline[] = heatlists.flatMap((x) => {
+        const heatFilter:Discipline[] = heatlists.flatMap((x:Discipline) => {
 
             const newHeats = x.heats.filter((y) => {
                 return JSON.stringify(y).toLowerCase().includes(search.toLowerCase());
@@ -141,6 +141,7 @@ export default function Index() {
                 data={DATA}
                 keyExtractor={(item, index) => index.toString()}
                 renderItem={({item}) => renderDiscipline(item)}
+                contentContainerStyle={{paddingBottom: 100}}
             />
             
         </>
