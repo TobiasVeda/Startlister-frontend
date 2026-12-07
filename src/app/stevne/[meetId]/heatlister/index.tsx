@@ -102,7 +102,7 @@ export default function Index() {
         return (
                 <Collapsible 
                     title={discipline.name} 
-                    rightText={`Øvelse start: ${discipline.startTime}`}
+                    rightText={`${discipline.startTime === "-" ? "" : discipline.startTime}`}
                     defaultExpanded={!!swimmerId || !!clubId}
                 >
                     {discipline.heats.map((x:Heat, i) => (

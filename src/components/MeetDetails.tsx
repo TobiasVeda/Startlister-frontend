@@ -1,96 +1,85 @@
+// components/DetailsCard.tsx
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import {Avatar, Card, Text, useTheme} from "react-native-paper";
-import { useRouter } from "expo-router";
-import {Data} from "@/app/[meetId]";
+import { Avatar, Card, Text, useTheme } from "react-native-paper";
 
-export interface Props {
-	data?:Data;
+export type DetailEntry = {
+	label: string;
+	value?: string | number | null;
+};
+
+export interface DetailsCardProps {
+	icon: string;
+	header: string;
+	entries: DetailEntry[];
+	labelWidth?: number;
 }
 
-export function MeetDetails(props:Props) {
-	const { location, hostClub, meetName, from, to, numberOfLanes, poolLength, poolName, meetType, registerDeadline } = props.data ?? {};
+const BLANK = "-";
+const MAX_LINES = 3;
+
+export default function DetailsCard({ icon, header, entries, labelWidth = 120 }: DetailsCardProps) {
 	const theme = useTheme();
 
-	const blank:string = "-";
-
 	return (
-		<Card mode={"elevated"} style={{margin: 2}}>
-
+		<Card mode="elevated" style={styles.card}>
 			<Card.Title
-				title={meetName}
-				left={() => <Avatar.Icon size={40} icon="swim" style={{backgroundColor: theme.colors.primary, marginTop: -7}}/>}
+				title={header}
+				titleNumberOfLines={MAX_LINES}
+				left={() => (
+					<Avatar.Icon
+						size={40}
+						icon={icon}
+						style={{ backgroundColor: theme.colors.primary, marginTop: -7 }}
+					/>
+				)}
 			/>
 			<View
 				style={{
 					borderTopColor: theme.colors.primary,
 					borderTopWidth: StyleSheet.hairlineWidth,
 					marginTop: -9,
-					marginBottom: 9
+					marginBottom: 9,
 				}}
 			/>
-			<Card.Content style={{marginBottom: -10}}>
-				<View>
+			<Card.Content style={styles.content}>
+				{entries.map((entry, i) => {
+					const empty = entry.value === undefined || entry.value === null || entry.value === "";
 
-					{(from === to) &&
-                        <View style={table.row}>
-                            <Text variant="labelMedium" style={[{color: theme.colors.primary, fontWeight: "bold"}, table.label]}>Dato</Text>
-                            <Text variant="labelMedium" numberOfLines={1}>{from ?? blank}</Text>
-                        </View>}
-					{(from !== to) && <>
-                        <View style={table.row}>
-                            <Text variant="labelMedium" style={[{color: theme.colors.primary, fontWeight: "bold"}, table.label]}>Fra dato</Text>
-                            <Text variant="labelMedium" numberOfLines={1} style={table.value}>{from ?? blank}</Text>
-                        </View>
-                        <View style={table.row}>
-                            <Text variant="labelMedium" style={[{color: theme.colors.primary, fontWeight: "bold"}, table.label]}>Til dato</Text>
-                            <Text variant="labelMedium" numberOfLines={1} style={table.value}>{to ?? blank}</Text>
-                        </View>
-                    </>}
-					<View style={table.row}>
-						<Text variant="labelMedium" style={[{color: theme.colors.primary, fontWeight: "bold"}, table.label]}>Arrangør</Text>
-						<Text variant="labelMedium" numberOfLines={2} style={table.value}>{hostClub ?? blank}</Text>
-					</View>
-					<View style={table.row}>
-						<Text variant="labelMedium" style={[{color: theme.colors.primary, fontWeight: "bold"}, table.label]}>Sted</Text>
-						<Text variant="labelMedium" numberOfLines={2} style={table.value}>{location ?? blank}</Text>
-					</View>
-					<View style={table.row}>
-						<Text variant="labelMedium" style={[{color: theme.colors.primary, fontWeight: "bold"}, table.label]}>Bassengnavn</Text>
-						<Text variant="labelMedium" numberOfLines={2} style={table.value}>{poolName ?? blank}</Text>
-					</View>
-					<View style={table.row}>
-						<Text variant="labelMedium" style={[{color: theme.colors.primary, fontWeight: "bold"}, table.label]}>Antall baner</Text>
-						<Text variant="labelMedium" numberOfLines={1} style={table.value}>{numberOfLanes ?? blank}</Text>
-					</View>
-					<View style={table.row}>
-						<Text variant="labelMedium" style={[{color: theme.colors.primary, fontWeight: "bold"}, table.label]}>Bassenglengde</Text>
-						<Text variant="labelMedium" numberOfLines={1} style={table.value}>{poolLength ?? blank}</Text>
-					</View>
-					<View style={table.row}>
-						<Text variant="labelMedium" style={[{color: theme.colors.primary, fontWeight: "bold"}, table.label]}>Stevnetype</Text>
-						<Text variant="labelMedium" numberOfLines={3} style={table.value}>{meetType ?? blank}</Text>
-					</View>
-					<View style={table.row}>
-						<Text variant="labelMedium" style={[{color: theme.colors.primary, fontWeight: "bold"}, table.label]}>Påmeldingsfrist</Text>
-						<Text variant="labelMedium" numberOfLines={1} style={table.value}>{registerDeadline ?? blank}</Text>
-					</View>
-
-				</View>
-
+					return (
+						<View key={`${entry.label}-${i}`} style={styles.row}>
+							<Text
+								variant="labelMedium"
+								numberOfLines={MAX_LINES}
+								style={[styles.label, { width: labelWidth, color: theme.colors.primary }]}
+							>
+								{entry.label}
+							</Text>
+							<Text variant="labelMedium" numberOfLines={MAX_LINES} style={styles.value}>
+								{empty ? BLANK : String(entry.value)}
+							</Text>
+						</View>
+					);
+				})}
 			</Card.Content>
 		</Card>
 	);
 }
 
-const table = StyleSheet.create({
+const styles = StyleSheet.create({
+	card: {
+		margin: 2,
+	},
+	content: {
+		marginBottom: -10,
+	},
 	row: {
 		flexDirection: "row",
 	},
 	label: {
-		width: 120, // "Påmeldingsfrist" at labelMedium bold is roughly 90px
+		fontWeight: "bold",
 	},
 	value: {
-		flex: 1, // value takes the remaining width and wraps inside it instead of overflowing
+		flex: 1, // takes the remaining width and wraps inside it instead of overflowing
 	},
 });

@@ -5,17 +5,19 @@ import { Meet } from "@/app/stevne";
 
 export interface Prop {
 	data: Meet;
+	mode?: "contained" | "elevated" | "outlined";
 }
 
-export function MeetListItem(prop: Prop) {
+export function MeetListItem(prop:Prop) {
 	const { meetName, location, dateTo, dateFrom, meetId } = prop.data;
+	const { mode:cardMode } = prop;
 	const dateLabel = dateTo ? dateFrom + " - " + dateTo : dateFrom;
 	const router = useRouter();
 	const theme = useTheme();
 
 	return (
 		<Card
-			mode={"elevated"}
+			mode={cardMode ?? "outlined"}
 			onPress={() => router.push("/stevne/"+meetId)}
 			style={{marginTop: 3, marginHorizontal: 3}}
 		>

@@ -170,9 +170,8 @@ export default function Index() {
             }
             return [];
         });
-        
         return startFilter;
-    }, [startlists, search]);
+    }, [startlists, search, groupByClass]);
     
     
     

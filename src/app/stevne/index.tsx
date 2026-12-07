@@ -7,6 +7,7 @@ import {Searchbar, useTheme} from 'react-native-paper';
 import {Dropdown, Option} from "react-native-paper-dropdown";
 import {AlertPopup} from "@/components/alert";
 import AppHeader from "@/components/AppHeader";
+import getWeek from "@/utils/weekNumber";
 
 export interface Data {
     meets: Meet[];
@@ -27,7 +28,14 @@ export default function Index() {
     const [meet, setMeet] = useState<Data>({meets:[], validYears:[]});
     const [isLoading, setIsLoading] = useState(true);
     const theme = useTheme();
-
+          
+    
+    const isThisWeek = (date:string) => {
+        const split = date.split(".");
+        const d = new Date(`${split[2]}-${split[1]}-${split[0]}`);
+        return getWeek() === getWeek(d);
+    };
+    
     const DATA:Meet[] = useMemo(() => {
         return meet.meets.filter((m:Meet)=>(m.meetName.toLowerCase().includes(search.toLowerCase())));
     }, [meet.meets, search]);
@@ -92,7 +100,9 @@ export default function Index() {
                 <FlatList
                     data={DATA}
                     keyExtractor={(item, index) => index.toString()}
-                    renderItem={({item}) => (<MeetListItem data={item} />)}
+                    renderItem={({item}) => (
+                        <MeetListItem data={item} mode={isThisWeek(item.dateFrom) ? "outlined": "elevated"} />
+                    )}
                     contentContainerStyle={{paddingBottom: 100}}
                 />
                 

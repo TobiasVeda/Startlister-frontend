@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import {Linking, StyleSheet, View} from "react-native";
 import { Avatar, Card, Text, useTheme } from "react-native-paper";
 import { useRouter, type Href } from "expo-router";
 import { RADIUS } from "@/components/StartListItem";
@@ -8,7 +8,8 @@ type ListItemProps = {
     title: string;
     subtitle?: string;
     /** In-app route, e.g. "/meets/123/startlister" */
-    href: Href;
+    href?: Href;
+    externHref?: string;
     /** Any Material Community icon name */
     icon?: string;
     /** Square the top corners and remove the top margin, to join with the item above */
@@ -21,6 +22,7 @@ export function ListItem({
                              title,
                              subtitle,
                              href,
+                             externHref,
                              icon = "format-list-bulleted",
                              squareTop = false,
                              squareBottom = false,
@@ -28,10 +30,18 @@ export function ListItem({
     const router = useRouter();
     const theme = useTheme();
 
+    const redirect = () => {
+        if (href) {
+            router.push(href);
+        } else if (externHref) {
+            Linking.openURL(externHref);
+        }
+    };
+    
     return (
         <Card
             mode="elevated"
-            onPress={() => router.push(href)}
+            onPress={redirect}
             style={[
                 styles.card,
                 {

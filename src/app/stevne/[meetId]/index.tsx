@@ -4,7 +4,7 @@ import {Stack, useLocalSearchParams, usePathname} from "expo-router";
 import {ActivityIndicator, Avatar, useTheme, Appbar} from "react-native-paper";
 import {useAsync} from "@/hooks/useAsync";
 import {apiMeetDetails} from "@/constants/backendEndpoints";
-import {MeetDetails} from "@/components/MeetDetails";
+import DetailsCard from "@/components/MeetDetails";
 import {DocumentListItem} from "@/components/DocumentListItem";
 import {SectionHeader} from "@/components/SectionHeader";
 import { router } from "expo-router";
@@ -75,6 +75,9 @@ export const initialValue: MeetDetails = {
 	documents: [],
 };
 
+
+
+
 export default function Index() {
 	const { meetId } = useLocalSearchParams<{meetId:string}>();
 	const path = usePathname();
@@ -86,8 +89,26 @@ export default function Index() {
 		initialValue, 
 		setIsLoading
 	);
-	
 
+	const detailsEntries = () => {
+		return [
+			...(details.data.from === details.data.to ?
+					[{label: "Dato", value: details.data.from}] :
+					[
+						{label: "Dato fra", value: details.data.from},
+						{label: "Dato til", value: details.data.to}
+					]					
+			),
+			{label: "Arrangør", value: details.data.hostClub},
+			{label: "Sted", value: details.data.location},
+			{label: "Bassengnavn", value: details.data.poolName},
+			{label: "Antall Baner", value: details.data.numberOfLanes},
+			{label: "Bassenglengde", value: details.data.poolLength},
+			{label: "Stevnetype", value: details.data.meetType},
+			{label: "Påmeldingsfrist", value: details.data.registerDeadline},
+		];
+	};
+	
 	return (
 		<>
 			<AppHeader
@@ -99,8 +120,11 @@ export default function Index() {
 			<ScrollView
 				contentContainerStyle={{paddingBottom: 100}}
 			>
-
-				<MeetDetails data={details?.data}/>
+				<DetailsCard 
+					icon={"swim"} 
+					header={details.data.meetName} 
+					entries={detailsEntries()}
+				/>
 
 				<SectionHeader title={"Søkbare Lister"}/>
 				{details?.lists?.hasStartlist && <ListItem title={"Startlister"} href={`${path}/startlister`}/>}
@@ -114,7 +138,7 @@ export default function Index() {
 
 				<SectionHeader title={"Eksterne Dokumenter og Koblinger"}/>
 				{details?.documents?.map((x, i:number)=>(
-					<DocumentListItem key={"doc"+i} title={x.name} subtitle={x.url} href={x.url}/>
+					<ListItem key={"doc"+i} icon={"open-in-new"} title={x.name} subtitle={x.url} externHref={x.url}/>
 				))}
 			</ScrollView>
 		</>

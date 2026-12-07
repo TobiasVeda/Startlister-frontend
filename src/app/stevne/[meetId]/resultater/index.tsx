@@ -179,7 +179,7 @@ export default function Index() {
         });
 
         return startFilter;
-    }, [startlists, search]);
+    }, [startlists, search, groupByClass]);
 
     
     
