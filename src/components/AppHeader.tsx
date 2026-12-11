@@ -76,7 +76,7 @@ export default function AppHeader(props:Props) {
 					</>
 				)}
 			</Appbar.Header>
-			<View style={{marginTop: -3}}>
+			<View style={{marginTop: -3, zIndex: 999}}>
 				<LoadingBar visible={isLoading} showError={isLoadingError} errorText={loadingErrorMessage} onDismiss={onLoadingErrorDismiss} />
 			</View>
 				
