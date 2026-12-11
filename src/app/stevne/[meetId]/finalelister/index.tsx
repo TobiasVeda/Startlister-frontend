@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from "react";
+import React, {useEffect, useMemo, useRef, useState} from "react";
 import {router, Stack, useLocalSearchParams} from "expo-router";
 import {Text, View, StyleSheet, SectionList, FlatList} from "react-native";
 import {useAsync} from "@/hooks/useAsync";
@@ -12,6 +12,7 @@ import {constructSearchParams} from "@/utils/requestUtils";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyFinals} from "@/constants/storageKeys";
 import AppHeader from "@/components/AppHeader";
+import FloatingTitle from "@/components/FloatingTitle";
 
 export interface Discipline {
     name:string;
@@ -44,6 +45,7 @@ export default function Index() {
     const [showReserves, setShowReserves] = useState<boolean>(true);
     const [reserveCount, setReserveCount] = useState<number>(2);
     const [search, setSearch] = useState("");
+    const [currentDiscipline, setCurrentDiscipline] = useState<string>("");
     
     let pageHeader:string = "Finalelister";
     if (clubId) { // If both, club will take priority (API behaviour)
@@ -150,6 +152,11 @@ export default function Index() {
             router.dismissTo(`/stevne/${meetId}`)
         }
     }
+
+    const updateCurrentDiscipline = useRef((info:any) => {
+        const topmost:Discipline = info.viewableItems[0].item;
+        setCurrentDiscipline(topmost.name);
+    });
     
     return (
         <>
@@ -192,11 +199,13 @@ export default function Index() {
                     </View>
                 )}
             </View>
-            
+
+            {/*<FloatingTitle text={currentDiscipline}/>*/}
             <FlatList
                 data={DATA}
                 renderItem={({item}) => renderDiscipline(item)}
-                contentContainerStyle={{paddingBottom: 100}}
+                onViewableItemsChanged={updateCurrentDiscipline.current}
+                contentContainerStyle={{paddingTop: 50, paddingBottom: 100}}
             />
              
         </>

@@ -8,18 +8,55 @@ export type DetailEntry = {
 	value?: string | number | null;
 };
 
+export type HeaderCell = { th: string | number };
+export type DataCell = { td?: string | number | null };
+export type TableCell = HeaderCell | DataCell;
+export type TableRow = TableCell[];
+
 export interface DetailsCardProps {
 	icon: string;
 	header: string;
-	entries: DetailEntry[];
-	labelWidth?: number;
+	entries?: TableRow[];
 }
 
 const BLANK = "-";
 const MAX_LINES = 3;
 
-export default function DetailsCard({ icon, header, entries, labelWidth = 120 }: DetailsCardProps) {
+export default function DetailsCard({
+										icon,
+										header,
+										entries = [],
+									}: DetailsCardProps) {
 	const theme = useTheme();
+
+	const labelWidth = 120;
+	const cellAlign = "left";
+
+	const renderRow = (row: TableRow, key: string) => (
+		<View key={key} style={styles.row}>
+			{row.map((cell, j) => {
+				const isHeader = "th" in cell;
+				const raw = "th" in cell ? cell.th : cell.td;
+				const isEmpty = raw === undefined || raw === null || raw === "";
+				const text = isEmpty ? (isHeader ? "" : BLANK) : String(raw);
+
+				return (
+					<Text
+						key={j}
+						variant="labelMedium"
+						numberOfLines={MAX_LINES}
+						style={[
+							j === 0 ? { width: labelWidth } : { flex: 1, textAlign: cellAlign },
+							isHeader && styles.th,
+							isHeader && { color: theme.colors.primary },
+						]}
+					>
+						{text}
+					</Text>
+				);
+			})}
+		</View>
+	);
 
 	return (
 		<Card mode="elevated" style={styles.card}>
@@ -43,24 +80,11 @@ export default function DetailsCard({ icon, header, entries, labelWidth = 120 }:
 				}}
 			/>
 			<Card.Content style={styles.content}>
-				{entries.map((entry, i) => {
-					const empty = entry.value === undefined || entry.value === null || entry.value === "";
-
-					return (
-						<View key={`${entry.label}-${i}`} style={styles.row}>
-							<Text
-								variant="labelMedium"
-								numberOfLines={MAX_LINES}
-								style={[styles.label, { width: labelWidth, color: theme.colors.primary }]}
-							>
-								{entry.label}
-							</Text>
-							<Text variant="labelMedium" numberOfLines={MAX_LINES} style={styles.value}>
-								{empty ? BLANK : String(entry.value)}
-							</Text>
-						</View>
-					);
-				})}
+				{entries.length > 0 && (
+					<View style={entries.length > 0 ? styles.tableGap : undefined}>
+						{entries.map((row, i) => renderRow(row, `r-${i}`))}
+					</View>
+				)}
 			</Card.Content>
 		</Card>
 	);
@@ -76,10 +100,10 @@ const styles = StyleSheet.create({
 	row: {
 		flexDirection: "row",
 	},
-	label: {
+	th: {
 		fontWeight: "bold",
 	},
-	value: {
-		flex: 1, // takes the remaining width and wraps inside it instead of overflowing
+	tableGap: {
+		marginTop: 8,
 	},
 });

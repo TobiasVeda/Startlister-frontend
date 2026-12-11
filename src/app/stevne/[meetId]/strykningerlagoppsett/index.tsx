@@ -2,7 +2,7 @@ import React, {useMemo, useState} from "react";
 import {router, Stack, useLocalSearchParams } from "expo-router";
 import {Text, View, ScrollView, FlatList} from "react-native";
 import {apiClubs} from "@/constants/backendEndpoints";
-import {ActivityIndicator, Appbar, Button} from "react-native-paper";
+import {ActivityIndicator, Appbar, Button, SegmentedButtons } from "react-native-paper";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyClubs, keyOpenLoginIn} from "@/constants/storageKeys";
 import {ExpandableListItem} from "@/components/ExpandableListItem";
@@ -15,6 +15,12 @@ export interface Club {
 	clubId:number;
 }
 
+enum Externals {
+	livetiming = "livetiming",
+	ltmobil = "ltmobil",
+	liveswim = "liveswim"
+}
+
 enum Lists {
 	strykninger = "strykninger",
 	visstrykninger = "visstrykninger",
@@ -24,7 +30,7 @@ enum Lists {
 
 export default function Index() {
 	const { meetId } = useLocalSearchParams<{meetId:string}>();
-	const [preferredSite, setPreferredSite] = useStorage<number>(keyOpenLoginIn, 1);
+	const [preferredSite, setPreferredSite] = useStorage<Externals>(keyOpenLoginIn, Externals.ltmobil);
 
 	const [isLoading, setIsLoading] = useState(true);
 	const [clubs, setClubs] = useLazyFetch<Club[]>(
@@ -46,17 +52,17 @@ export default function Index() {
 		
 		let listUrl:string = "";
 
-		if (preferredSite == 0) {
+		if (preferredSite == Externals.livetiming) {
 			if (list === "strykninger" || list === "lagoppsett" || list === "vislagoppsett") {
 				listUrl = list;
 			} else if (list === "visstrykninger") {
 				listUrl = "innlevertestrykninger";
 			}
 
-		} else if (preferredSite == 1) {
+		} else if (preferredSite == Externals.ltmobil) {
 			listUrl = list;
 			
-		} else if (preferredSite == 2) {
+		} else if (preferredSite == Externals.liveswim) {
 			if (list === "strykninger" || list === "visstrykninger") {
 				listUrl = "strykninger";
 			} else if (list === "lagoppsett" || list === "vislagoppsett") {
@@ -64,11 +70,11 @@ export default function Index() {
 			}
 		}
 		
-		if (preferredSite == 0) {
+		if (preferredSite == Externals.livetiming) {
 			return `https://livetiming.medley.no/${listUrl}.aspx?stevnenr=${meetId}&klubbid=${clubId}`;
-		} else if (preferredSite == 1) {
+		} else if (preferredSite == Externals.ltmobil) {
 			return `https://ltmobil.medley.no/${listUrl}.aspx?stevnenr=${meetId}&klubbid=${clubId}`;
-		} else if (preferredSite == 2) {
+		} else if (preferredSite == Externals.liveswim) {
 			return `https://liveswim.no/${listUrl}/${meetId}`;
 		}
 		
@@ -84,28 +90,26 @@ export default function Index() {
 				onSearchChange={setSearch}
 				isLoading={isLoading}
 			/>
-
-			<View style={{flexDirection: "row"}}>
-				<Text>Åpne i:</Text>
-				<Button
-					mode={preferredSite === 0 ? "contained" : "elevated"}
-					onPress={() => setPreferredSite(0)}
-				>
-					Livetiming
-				</Button>
-				<Button
-					mode={preferredSite === 1 ? "contained" : "elevated"}
-					onPress={() => setPreferredSite(1)}
-				>
-					Livetiming - Mobil
-				</Button>
-				<Button
-					mode={preferredSite === 2 ? "contained" : "elevated"}
-					onPress={() => setPreferredSite(2)}
-				>
-					Liveswim
-				</Button>
-			</View>
+			
+			<Text>Åpne i:</Text>
+			<SegmentedButtons
+				value={preferredSite}
+				onValueChange={setPreferredSite}
+				buttons={[
+					{
+						value: Externals.livetiming,
+						label: "Livetiming"
+					},
+					{
+						value: Externals.ltmobil,
+						label: "Lt - Mobil"
+					},
+					{
+						value: Externals.liveswim,
+						label: "Liveswim"
+					}
+				]}
+			/>
 			
 			<FlatList 
 				data={DATA}

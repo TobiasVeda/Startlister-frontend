@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from "react";
+import React, {useEffect, useMemo, useRef, useState} from "react";
 import {router, Stack, useLocalSearchParams} from "expo-router";
 import {Text, View, SectionList, FlatList} from "react-native";
 import {useAsync} from "@/hooks/useAsync";
@@ -12,6 +12,7 @@ import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyHeatlists} from "@/constants/storageKeys";
 import LoadingBar from "@/components/LoadingBar";
 import AppHeader from "@/components/AppHeader";
+import FloatingTitle from "@/components/FloatingTitle";
 
 export interface Discipline {
     name:string,
@@ -54,6 +55,7 @@ export default function Index() {
     } else if (swimmerId) {
         pageHeader += " for person"
     }
+    const [currentDiscipline, setCurrentDiscipline] = useState<string>("");
     
     const filterHeats = (search:string, heats:Heat[]) => {
         return heats.filter((x) => {
@@ -123,8 +125,11 @@ export default function Index() {
             router.dismissTo(`/stevne/${meetId}`)
         }
     }
-    
 
+    const updateCurrentDiscipline = useRef((info:any) => {
+        const topmost:Discipline = info.viewableItems[0].item;
+        setCurrentDiscipline(topmost.name);
+    });
 
     return (
         <>
@@ -136,12 +141,13 @@ export default function Index() {
                 onSearchChange={setSearch}
                 isLoading={isLoading}            
             />
-            
+            <FloatingTitle text={currentDiscipline}/>
             <FlatList
                 data={DATA}
                 keyExtractor={(item, index) => index.toString()}
                 renderItem={({item}) => renderDiscipline(item)}
-                contentContainerStyle={{paddingBottom: 100}}
+                onViewableItemsChanged={updateCurrentDiscipline.current}
+                contentContainerStyle={{paddingTop: 50, paddingBottom: 100}}
             />
             
         </>

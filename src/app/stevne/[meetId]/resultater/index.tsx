@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from "react";
+import React, {useMemo, useRef, useState} from "react";
 import {router, Stack, useLocalSearchParams} from "expo-router";
 import {Text, SectionList, View, StyleSheet, FlatList} from "react-native";
 import {useAsync} from "@/hooks/useAsync";
@@ -15,6 +15,7 @@ import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyResults} from "@/constants/storageKeys";
 import AppHeader from "@/components/AppHeader";
 import {Start} from "@/app/stevne/[meetId]/startlister";
+import FloatingTitle from "@/components/FloatingTitle";
 
 
 export interface Discipline {
@@ -63,6 +64,7 @@ export default function Index() {
     } else if (swimmerId) {
         pageHeader += " for person"
     }
+    const [currentDiscipline, setCurrentDiscipline] = useState<string>("");
 
     const DATA_NO_CLASS:Discipline[] = useMemo(() => {
 
@@ -235,6 +237,11 @@ export default function Index() {
             router.dismissTo(`/stevne/${meetId}`)
         }
     }
+
+    const updateCurrentDiscipline = useRef((info:any) => {
+        const topmost:Discipline = info.viewableItems[0].item;
+        setCurrentDiscipline(topmost.name);
+    });
     
     return (
         <>
@@ -247,12 +254,14 @@ export default function Index() {
                 isLoading={isLoading}
             />
 
-            <FloatingToggle text={"Vis resultater klassevis"} value={groupByClass} onValueChange={setGroupByClass} />
+            <FloatingTitle text={currentDiscipline}/>
+            <FloatingToggle text={"Vis klassevis"} value={groupByClass} onValueChange={setGroupByClass} />
 
             {!groupByClass && (
                 <FlatList 
                     data={DATA_NO_CLASS}
                     renderItem={({item}) => renderNoClass(item)}
+                    onViewableItemsChanged={updateCurrentDiscipline.current}
                     contentContainerStyle={{paddingTop: 50, paddingBottom: 100}}
                 />
             )}
@@ -260,6 +269,7 @@ export default function Index() {
                 <FlatList
                     data={DATA_CLASS_FILTERED}
                     renderItem={({item}) => renderClass(item)}
+                    onViewableItemsChanged={updateCurrentDiscipline.current}
                     contentContainerStyle={{paddingTop: 50, paddingBottom: 100}}
                 />
             )}

@@ -1,11 +1,19 @@
-import {Appbar, Button, IconButton, Portal, useTheme} from "react-native-paper";
-import React, {useState} from "react";
+import {Appbar, Button, IconButton, Portal, SegmentedButtons, useTheme} from "react-native-paper";
+import React, {useEffect, useState} from "react";
 import { useColorScheme, View, Text } from 'react-native';
 import {Colors, useThemeProvider} from "@/contexts/ThemeProvider";
 import ColorPicker from "@/components/ColorPicker";
 import {router, useRouter} from "expo-router";
 import AppHeader from "@/components/AppHeader";
 import {isDynamicThemeSupported} from "@pchmn/expo-material3-theme";
+
+
+enum Modes {
+	Auto = "auto",
+	Light = "light",
+	Dark = "dark"
+}
+
 
 export default function Index() {
 	const { isAutoMode, isDarkMode, isLightMode, currentColor,
@@ -15,6 +23,28 @@ export default function Index() {
 	const [viewPicker, setViewPicker] = useState<boolean>(false);
 	const router = useRouter();
 	const theme = useTheme();
+	const [selectedMode, setSelectedMode] = useState<Modes>(Modes.Light);
+	
+	
+	useEffect(() => {
+		if (isAutoMode) {
+			setSelectedMode(Modes.Auto);
+		} else if (isLightMode) {
+			setSelectedMode(Modes.Light);
+		} else if (isDarkMode) {
+			setSelectedMode(Modes.Dark);
+		}
+	}, []);
+
+	useEffect(() => {
+		if (selectedMode === Modes.Auto) {
+			setAutoMode();
+		} else if (selectedMode === Modes.Light) {
+			setLightMode();
+		} else if (selectedMode === Modes.Dark) {
+			setDarkMode();
+		}
+	}, [selectedMode]);
 	
 	const setFromColorPicker = (color:string) => {
 		"worklet";
@@ -40,30 +70,29 @@ export default function Index() {
 				</Portal>
 			)}
 			
-			<View>
-				<Text>Mørkt/lyst tema </Text>
-				<Button 
-					mode={isAutoMode ? "contained" : "elevated"} 
-					onPress={setAutoMode}
-				>
-					Bryk systeminstillinger
-				</Button>
-				<Button
-					mode={isLightMode ? "contained" : "elevated"}
-					onPress={setLightMode}
-				>
-					Bruk lys modus
-				</Button>
-				<Button
-					mode={isDarkMode ? "contained" : "elevated"}
-					onPress={setDarkMode}
-				>
-					Bruk mørk modus
-				</Button>
-			</View>
 
+			<Text>Mørkt/lyst tema </Text>
+			<SegmentedButtons
+				value={selectedMode}
+				onValueChange={setSelectedMode}
+				buttons={[
+					{
+						value: Modes.Auto,
+						label: "System"
+					},
+					{
+						value: Modes.Light,
+						label: "Lys"
+					},
+					{
+						value: Modes.Dark,
+						label: "Mørk"
+					}
+				]}
+			/>
+			
 			<Text>Farger</Text>
-			<View style={{flexDirection: "row"}}>
+			<View style={{flexDirection: "row", justifyContent: "space-evenly"}}>
 
 
 				{isDynamicThemeSupported && (

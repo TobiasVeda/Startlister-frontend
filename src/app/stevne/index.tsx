@@ -37,7 +37,7 @@ export default function Index() {
     };
     
     const DATA:Meet[] = useMemo(() => {
-        return meet.meets.filter((m:Meet)=>(m.meetName.toLowerCase().includes(search.toLowerCase())));
+        return meet.meets.filter((m:Meet)=>(JSON.stringify(m).toLowerCase().includes(search.toLowerCase())));
     }, [meet.meets, search]);
     
     useAsync(async () => {
@@ -101,7 +101,7 @@ export default function Index() {
                     data={DATA}
                     keyExtractor={(item, index) => index.toString()}
                     renderItem={({item}) => (
-                        <MeetListItem data={item} mode={isThisWeek(item.dateFrom) ? "outlined": "elevated"} />
+                        <MeetListItem data={item} highlightTime={isThisWeek(item.dateFrom)} />
                     )}
                     contentContainerStyle={{paddingBottom: 100}}
                 />

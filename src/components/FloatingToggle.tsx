@@ -1,5 +1,5 @@
-import {StyleSheet, Text, View} from "react-native";
-import {Card, Portal, Switch, useTheme} from "react-native-paper";
+import {StyleSheet, View} from "react-native";
+import {Card, Portal, Switch, useTheme, Text} from "react-native-paper";
 import React from "react";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {useIsFocused} from "expo-router";
@@ -27,7 +27,7 @@ export default function FloatingToggle(props:Props) {
 				style={[styles.card, { top: insets.top + 72 }]}
 			>
 				<View style={styles.row}>
-					<Text style={{color: theme.colors.onBackground}}>{text}</Text>
+					<Text numberOfLines={1} style={{color: theme.colors.onBackground}}>{text}</Text>
 					<Switch value={value} onValueChange={onValueChange} />
 				</View>
 			</Card>

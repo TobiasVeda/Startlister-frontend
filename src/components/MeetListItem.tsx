@@ -2,22 +2,23 @@ import {Card, Avatar, Text, useTheme} from "react-native-paper";
 import { View, StyleSheet } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { Meet } from "@/app/stevne";
+import React from "react";
 
 export interface Prop {
 	data: Meet;
-	mode?: "contained" | "elevated" | "outlined";
+	highlightTime?: boolean;
 }
 
 export function MeetListItem(prop:Prop) {
 	const { meetName, location, dateTo, dateFrom, meetId } = prop.data;
-	const { mode:cardMode } = prop;
+	const { highlightTime = false } = prop;
 	const dateLabel = dateTo ? dateFrom + " - " + dateTo : dateFrom;
 	const router = useRouter();
 	const theme = useTheme();
 
 	return (
 		<Card
-			mode={cardMode ?? "outlined"}
+			mode={highlightTime ? "outlined" : "elevated"}
 			onPress={() => router.push("/stevne/"+meetId)}
 			style={{marginTop: 3, marginHorizontal: 3}}
 		>
@@ -36,7 +37,9 @@ export function MeetListItem(prop:Prop) {
 						</View>
 						<View style={styles.row}>
 							<Avatar.Icon size={24} icon="calendar-month-outline" color={theme.colors.primary} style={[styles.rowIcon, { backgroundColor: "transparent" }]}/>
-							<Text variant="labelMedium" numberOfLines={1}>{dateLabel}</Text>
+							<Text variant="labelMedium" numberOfLines={1} style={[highlightTime ? styles.outline : "", {borderColor: theme.colors.primary }]}>
+								{dateLabel}
+							</Text>
 						</View>
 						<View style={styles.row}>
 							<Avatar.Icon size={24} icon="map-marker-outline" color={theme.colors.primary} style={[styles.rowIcon, { backgroundColor: "transparent" }]}/>
@@ -89,4 +92,9 @@ const styles = StyleSheet.create({
 	rightItems: {
 		marginLeft: 8,
 	},
+	outline: {
+		borderWidth:1, 
+		borderRadius: 4, 
+		paddingHorizontal: 4,
+	}
 });

@@ -13,6 +13,7 @@ import SmallListItem from "@/components/SmallListItem";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keySwimmers} from "@/constants/storageKeys";
 import AppHeader from "@/components/AppHeader";
+import DetailsCard from "@/components/MeetDetails";
 
 
 export interface Club {
@@ -23,6 +24,7 @@ export interface Club {
 	hasResults:boolean;
 	hasFinals:boolean;
 	swimmers:Swimmer[];
+	stats:Stats;
 }
 export interface Swimmer {
 	name:string;
@@ -31,6 +33,19 @@ export interface Swimmer {
 	hasHeatlists:boolean;
 	hasResults:boolean;
 	hasFinals:boolean;
+}
+export interface Stats {
+	participantsWomen:string;
+	individualStartsWomen:string;
+	teamStartsWomen:string;
+	participantsMen:string;
+	individualStartsMen:string;
+	teamStartsMen:string;
+	teamStartsMixed:string;
+	participants:string;
+	individualStarts:string;
+	teamStarts:string;
+	starts:string;
 }
 
 export default function Index() {
@@ -47,7 +62,20 @@ export default function Index() {
 			hasHeatlists: false,
 			hasResults: false,
 			hasFinals: false,
-			swimmers: []
+			swimmers: [],
+			stats: {
+				participantsWomen: "-",
+				individualStartsWomen: "-",
+				teamStartsWomen: "-",
+				participantsMen: "-",
+				individualStartsMen: "-",
+				teamStartsMen: "-",
+				teamStartsMixed: "-",
+				participants: "-",
+				individualStarts: "-",
+				teamStarts: "-",
+				starts: "-"
+			}
 		},
 		setIsLoading
 	);
@@ -94,14 +122,26 @@ export default function Index() {
 			<ScrollView
 				contentContainerStyle={{paddingBottom: 100}}
 			>
-
-				<SectionHeader title={swimmers.clubName}/>
+				
+				<DetailsCard
+					icon={"account-group-outline"}
+					header={swimmers.clubName}
+					entries={[
+						[{th: ""}, {th: "Detlagere"}, {th: "Ind. start"}, {th: "Lag start"}],
+						[{th: "Jenter"}, {td: swimmers.stats.participantsWomen}, {td: swimmers.stats.individualStartsWomen}, {td: swimmers.stats.teamStartsWomen}],
+						[{th: "Gutter"}, {td: swimmers.stats.participantsMen}, {td: swimmers.stats.individualStartsMen}, {td: swimmers.stats.teamStartsMen}],
+						[{th: "Mixed"}, {td: "-"}, {td: "-"}, {td: swimmers.stats.teamStartsMixed}],
+						[{th: "Totalt"}, {td: swimmers.stats.participants}, {td: swimmers.stats.individualStarts}, {td: swimmers.stats.teamStarts}]
+					]}
+				/>
+				
+				<SectionHeader title={"Lister for klubb"}/>
 				{swimmers.hasStartlists && <ListItem title={`Startlister for ${swimmers.clubName}`} href={`/stevne/${meetId}/startlister/${constructSearchParams([{key: "clubId", value: clubId}])}`}/>}
 				{swimmers.hasHeatlists && <ListItem title={`Heatlister for ${swimmers.clubName}`} href={`/stevne/${meetId}/heatlister/${constructSearchParams([{key: "clubId", value: clubId}])}`}/>}
 				{swimmers.hasResults && <ListItem title={`Resultater for ${swimmers.clubName}`} href={`/stevne/${meetId}/resultater/${constructSearchParams([{key: "clubId", value: clubId}])}`}/>}
 				{swimmers.hasFinals && <ListItem title={`Finalelister for ${swimmers.clubName}`} href={`/stevne/${meetId}/finalelister/${constructSearchParams([{key: "clubId", value: clubId}])}`}/>}
 
-				<SectionHeader title={"Utøvere"}/>
+				<SectionHeader title={"Lister for utøvere"}/>
 				{DATA.map((x:Swimmer, i) => (
 					<ExpandableListItem title={x.name}>
 							<View style={{justifyContent: "space-between", flexDirection: "column"}}>

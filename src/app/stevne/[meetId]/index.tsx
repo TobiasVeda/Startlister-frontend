@@ -93,19 +93,19 @@ export default function Index() {
 	const detailsEntries = () => {
 		return [
 			...(details.data.from === details.data.to ?
-					[{label: "Dato", value: details.data.from}] :
+					[[{th: "Dato"}, {td: details.data.from}]] :
 					[
-						{label: "Dato fra", value: details.data.from},
-						{label: "Dato til", value: details.data.to}
-					]					
+						[{th: "Dato fra"}, {td: details.data.from}],
+						[{th: "Dato til"}, {td: details.data.to}]
+					]
 			),
-			{label: "Arrangør", value: details.data.hostClub},
-			{label: "Sted", value: details.data.location},
-			{label: "Bassengnavn", value: details.data.poolName},
-			{label: "Antall Baner", value: details.data.numberOfLanes},
-			{label: "Bassenglengde", value: details.data.poolLength},
-			{label: "Stevnetype", value: details.data.meetType},
-			{label: "Påmeldingsfrist", value: details.data.registerDeadline},
+			[{th: "Arrangør"}, {td: details.data.hostClub}],
+			[{th: "Sted"}, {td: details.data.location}],
+			[{th: "Bassengnavn"}, {td: details.data.poolName}],
+			[{th: "Antall Baner"}, {td: details.data.numberOfLanes}],
+			[{th: "Bassenglengde"}, {td: details.data.poolLength}],
+			[{th: "Stevnetype"}, {td: details.data.meetType}],
+			[{th: "Påmeldingsfrist"}, {td: details.data.registerDeadline}],
 		];
 	};
 	
@@ -138,7 +138,13 @@ export default function Index() {
 
 				<SectionHeader title={"Eksterne Dokumenter og Koblinger"}/>
 				{details?.documents?.map((x, i:number)=>(
-					<ListItem key={"doc"+i} icon={"open-in-new"} title={x.name} subtitle={x.url} externHref={x.url}/>
+					<ListItem 
+						key={"doc"+i} 
+						icon={x.url.includes(".xml") || x.url.includes(".lef") ? "xml" : "file-document-outline"} 
+						title={x.name} 
+						subtitle={x.url} 
+						externHref={x.url}
+					/>
 				))}
 			</ScrollView>
 		</>

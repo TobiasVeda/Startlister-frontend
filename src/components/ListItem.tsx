@@ -72,7 +72,7 @@ export function ListItem({
                     ) : null}
                 </View>
 
-                <Avatar.Icon size={70} icon="chevron-right" color={theme.colors.primary} style={{backgroundColor: "transparent", margin: -20}}/>
+                <Avatar.Icon size={externHref ? 55 : 70} icon={externHref ? "open-in-new" : "chevron-right"} color={theme.colors.primary} style={{backgroundColor: "transparent", margin: externHref ? -12.5 : -20}}/>
             </View>
         </Card>
     );

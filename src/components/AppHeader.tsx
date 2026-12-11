@@ -45,14 +45,15 @@ export default function AppHeader(props:Props) {
 	const enableSearch = searchPlaceholder !== undefined && searchValue !== undefined && onSearchChange !== undefined;
 	
 	return (
-			<>
+			<View>
 	
-			<Appbar.Header mode={"small"}>
+			<Appbar.Header mode={"small"} elevated>
 				{backAction ? <Appbar.BackAction onPress={() => backAction()}/> : <View style={{width: 24}}></View>}
 	
 				{(showSearch && enableSearch) ? (
 					<>
 						<Searchbar
+							autoFocus
 							placeholder={searchPlaceholder}
 							value={searchValue}
 							onChangeText={onSearchChange}
@@ -75,9 +76,11 @@ export default function AppHeader(props:Props) {
 					</>
 				)}
 			</Appbar.Header>
-			<LoadingBar visible={isLoading} showError={isLoadingError} errorText={loadingErrorMessage} onDismiss={onLoadingErrorDismiss} />
+			<View style={{marginTop: -3}}>
+				<LoadingBar visible={isLoading} showError={isLoadingError} errorText={loadingErrorMessage} onDismiss={onLoadingErrorDismiss} />
+			</View>
 				
-		</>
+		</View>
 	);
 }
 
