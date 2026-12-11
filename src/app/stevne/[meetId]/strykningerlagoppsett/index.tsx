@@ -10,9 +10,26 @@ import SmallListItem from "@/components/SmallListItem";
 import {useStorage} from "@/hooks/useStorage";
 import AppHeader from "@/components/AppHeader";
 
+export interface Clubs {
+	clubs:Club[];
+	stats:Stats
+}
 export interface Club {
 	name:string;
 	clubId:number;
+}
+export interface Stats {
+	participantsWomen:string;
+	individualStartsWomen:string;
+	teamStartsWomen:string;
+	participantsMen:string;
+	individualStartsMen:string;
+	teamStartsMen:string;
+	teamStartsMixed:string;
+	participants:string;
+	individualStarts:string;
+	teamStarts:string;
+	starts:string;
 }
 
 enum Externals {
@@ -33,16 +50,31 @@ export default function Index() {
 	const [preferredSite, setPreferredSite] = useStorage<Externals>(keyOpenLoginIn, Externals.ltmobil);
 
 	const [isLoading, setIsLoading] = useState(true);
-	const [clubs, setClubs] = useLazyFetch<Club[]>(
+	const [clubs, setClubs] = useLazyFetch<Clubs>(
 		`${keyClubs}/${meetId}`,
 		`${apiClubs}/${meetId}`,
-		[],
+		{
+			clubs: [],
+			stats: {
+				participantsWomen: "-",
+				individualStartsWomen: "-",
+				teamStartsWomen: "-",
+				participantsMen: "-",
+				individualStartsMen: "-",
+				teamStartsMen: "-",
+				teamStartsMixed: "-",
+				participants: "-",
+				individualStarts: "-",
+				teamStarts: "-",
+				starts: "-"
+			}
+			},
 		setIsLoading
 	);
 	const [search, setSearch] = useState("");
 
 	const DATA = useMemo(() => {
-		return clubs.filter((x:Club) => {
+		return clubs.clubs.filter((x:Club) => {
 			return x.name.toLowerCase().includes(search.toLowerCase());
 
 		})

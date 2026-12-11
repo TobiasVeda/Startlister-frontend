@@ -146,6 +146,12 @@ export default function Index() {
 						externHref={x.url}
 					/>
 				))}
+
+				<SectionHeader title={"Åpne stevne i:"}/>
+				<ListItem icon={"open-in-app"} title={"Livetiming"} subtitle={`https://livetiming.medley.no/stevnedetaljer.aspx?stevnenr=${meetId}`} externHref={`https://livetiming.medley.no/stevnedetaljer.aspx?stevnenr=${meetId}`}/>
+				<ListItem icon={"open-in-app"} title={"Livetiming - Mobil"} subtitle={`https://ltmobil.medley.no/stevne.aspx?stevnenr=${meetId}`} externHref={`https://ltmobil.medley.no/stevne.aspx?stevnenr=${meetId}`}/>
+				<ListItem icon={"open-in-app"} title={"Liveswim"} subtitle={`https://www.liveswim.no/stevne/${meetId}`} externHref={`https://www.liveswim.no/stevne/${meetId}`}/>
+				
 			</ScrollView>
 		</>
 		
