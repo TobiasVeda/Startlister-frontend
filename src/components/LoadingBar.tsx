@@ -87,7 +87,7 @@ export default function LoadingBar({
 					styles.track,
 					{
 						backgroundColor: visible
-							? theme.colors.surfaceVariant
+							? "transparent"
 							: backgroundColor,
 					},
 				]}

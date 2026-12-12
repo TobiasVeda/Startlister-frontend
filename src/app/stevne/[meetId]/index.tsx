@@ -134,7 +134,7 @@ export default function Index() {
 				{details?.lists?.hasSchedule && <ListItem title={"Tidsskjema"} href={`${path}/tidsskjema`}/>}
 				{details?.lists?.hasClubsSwimmers && <ListItem title={"Klubber & Personer"} href={`${path}/klubber`}/>}
 				{details?.lists?.hasLogin && <ListItem title={"Strykninger & Lagoppsett"} href={`${path}/strykningerlagoppsett`}/>}
-				{details?.lists?.hasLivetiming && <ListItem subtitle={"Coming Soon™"} title={"Livetiming"} href={`${path}/livetiming`}/>}
+				{details?.lists?.hasLivetiming && <ListItem title={"Livetiming"} href={`${path}/livetiming`}/>}
 
 				<SectionHeader title={"Eksterne Dokumenter og Koblinger"}/>
 				{details?.documents?.map((x, i:number)=>(

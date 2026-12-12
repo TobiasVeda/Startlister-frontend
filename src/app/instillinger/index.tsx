@@ -1,47 +1,40 @@
 import {Appbar, Button, IconButton, Portal, SegmentedButtons, useTheme} from "react-native-paper";
 import React, {useEffect, useState} from "react";
 import { useColorScheme, View, Text } from 'react-native';
-import {Colors, useThemeProvider} from "@/contexts/ThemeProvider";
+import {Colors, Modes, useThemeProvider} from "@/contexts/ThemeProvider";
 import ColorPicker from "@/components/ColorPicker";
 import {router, useRouter} from "expo-router";
 import AppHeader from "@/components/AppHeader";
 import {isDynamicThemeSupported} from "@pchmn/expo-material3-theme";
 
 
-enum Modes {
-	Auto = "auto",
-	Light = "light",
-	Dark = "dark"
-}
-
-
 export default function Index() {
-	const { isAutoMode, isDarkMode, isLightMode, currentColor,
-		setAutoMode, setDarkMode, setLightMode,
+	const { currentMode, currentColor,
+		setSystemMode, setDarkMode, setLightMode,
 		setAutoColor, setPresetColor, setCustomColor
 		} = useThemeProvider();
 	const [viewPicker, setViewPicker] = useState<boolean>(false);
 	const router = useRouter();
 	const theme = useTheme();
-	const [selectedMode, setSelectedMode] = useState<Modes>(Modes.Light);
+	const [selectedMode, setSelectedMode] = useState<Modes>(currentMode);
 	
 	
 	useEffect(() => {
-		if (isAutoMode) {
-			setSelectedMode(Modes.Auto);
-		} else if (isLightMode) {
-			setSelectedMode(Modes.Light);
-		} else if (isDarkMode) {
-			setSelectedMode(Modes.Dark);
+		if (currentMode === Modes.system) {
+			setSelectedMode(Modes.system);
+		} else if (currentMode === Modes.light) {
+			setSelectedMode(Modes.light);
+		} else if (currentMode === Modes.dark) {
+			setSelectedMode(Modes.dark);
 		}
 	}, []);
 
 	useEffect(() => {
-		if (selectedMode === Modes.Auto) {
-			setAutoMode();
-		} else if (selectedMode === Modes.Light) {
+		if (selectedMode === Modes.system) {
+			setSystemMode();
+		} else if (selectedMode === Modes.light) {
 			setLightMode();
-		} else if (selectedMode === Modes.Dark) {
+		} else if (selectedMode === Modes.dark) {
 			setDarkMode();
 		}
 	}, [selectedMode]);
@@ -77,15 +70,15 @@ export default function Index() {
 				onValueChange={setSelectedMode}
 				buttons={[
 					{
-						value: Modes.Auto,
+						value: Modes.system,
 						label: "System"
 					},
 					{
-						value: Modes.Light,
+						value: Modes.light,
 						label: "Lys"
 					},
 					{
-						value: Modes.Dark,
+						value: Modes.dark,
 						label: "Mørk"
 					}
 				]}

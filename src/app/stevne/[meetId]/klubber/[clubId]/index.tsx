@@ -50,8 +50,7 @@ export interface Stats {
 
 export default function Index() {
 	const [isLoading, setIsLoading] = useState(true);
-	const { meetId } = useGlobalSearchParams<{meetId:string}>();
-	const { clubId } = useLocalSearchParams<{clubId:string}>();
+	const { meetId, clubId } = useLocalSearchParams<{meetId:string, clubId:string}>();
 	const [swimmers, setSwimmers] = useLazyFetch<Club>(
 		`${keySwimmers}/${meetId}/${clubId}`,
 		`${apiSwimmers}/${meetId}/${clubId}`,
