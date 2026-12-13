@@ -56,9 +56,9 @@ export default function ColorPicker(props: Props) {
 						sliderThickness={25}
 						thumbShape="circle"
 						thumbSize={25}
-						onChange={(value) => setColor(value.hex)}
+						onChangeJS={(value) => setColor(value.hex)}
 					>
-						<HueCircular containerStyle={styles.hueContainer} thumbColor={initialColor}>
+						<HueCircular containerStyle={[styles.hueContainer, {backgroundColor: theme.colors.elevation.level1}]} thumbColor={initialColor}>
 							<Panel1 style={styles.panel} thumbColor={initialColor} boundedThumb />
 						</HueCircular>
 					</ReanimatedColorPicker>

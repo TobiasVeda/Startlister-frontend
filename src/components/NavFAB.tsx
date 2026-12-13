@@ -4,57 +4,18 @@ import {useLocalSearchParams, useRouter, useSegments} from "expo-router";
 import {StyleSheet} from "react-native";
 
 
+
 export default function NavFAB() {
-	const [open, setOpen] = useState<boolean>(false);
 	const router = useRouter();
 	const segments = useSegments();
 	const { meetId } = useLocalSearchParams<{meetId:string}>();
-	
-	const routes = useMemo(() => {
 
-		let routes = [];
 
-		if (segments.includes("instillinger")) {
-			routes.push({
-				icon: 'format-list-bulleted',
-				label: 'Stevneliste',
-				onPress: () => router.dismissTo("/"),
-			});
-			return routes;
+	const SingleFAB = () => {
+		if (segments.length <= 4) {
+			return (<></>);
 		}
 
-		routes.push({
-			icon: 'cog',
-			label: 'Instillinger',
-			onPress: () => router.push("/instillinger"),
-		})
-
-		if (segments.length > 2) {
-			routes.push({
-				icon: 'abacus',
-				label: 'Stevnedetaljer',
-				onPress: () => router.dismissTo("/stevne/" + meetId),
-			});
-		}
-
-		if (segments.includes("[meetId]")) {
-			routes.push({
-				icon: 'format-list-bulleted',
-				label: 'Stevneliste',
-				onPress: () => router.dismissTo("/"),
-			})
-		}
-
-		return routes;
-
-	}, [segments]);
-	
-	
-	const singleFAB = () => {
-		if (segments.length <= 2) {
-			return;
-		}
-		
 		return (
 			<FAB
 				icon="undo-variant"
@@ -66,9 +27,7 @@ export default function NavFAB() {
 	};
 	
 	return (
-		<>
-			{singleFAB()}
-		</>
+		<SingleFAB/>
 	);
 }
 

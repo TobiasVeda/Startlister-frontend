@@ -40,7 +40,6 @@ export default function Index() {
 	}, [selectedMode]);
 	
 	const setFromColorPicker = (color:string) => {
-		"worklet";
 		setCustomColor(color);
 		setViewPicker(false);
 	}

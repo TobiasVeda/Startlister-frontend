@@ -1,5 +1,5 @@
-import MeetList from "@/app/stevne"
+import {Redirect} from "expo-router";
 
 export default function Index() {
-	return (<MeetList />);
+	return (<Redirect href={"/stevne"}/>);
 }

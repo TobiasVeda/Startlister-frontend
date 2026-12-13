@@ -11,7 +11,10 @@ function RootStack() {
     const theme = useTheme();
 
     return (
-        <Stack screenOptions={{ headerShown: false, contentStyle: {backgroundColor: theme.colors.elevation.level1} }} />
+        <Stack screenOptions={{ 
+            headerShown: false, 
+            contentStyle: {backgroundColor: theme.colors.elevation.level1} }}
+        />
     );
 }
 
@@ -22,9 +25,7 @@ export default function RootLayout() {
             <GestureHandlerRootView>
                 <View style={{ flex: 1 }}>
                     <RootStack />
-                    <NavFAB /> {/*Portal*/}
                 </View>
-                <NavBar />
             </GestureHandlerRootView>
         </ThemeProvider>
     );
