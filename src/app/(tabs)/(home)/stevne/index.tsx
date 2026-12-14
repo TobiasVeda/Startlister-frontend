@@ -64,6 +64,7 @@ export default function Index() {
             <AlertPopup storageKey={"startlister::alert"} title={"Viktig"} message={"Denne appen er under tidlig utvikling og kan se uferdig ut enkelte plasser. Informasjon vist i appen er stort sett riktig, men det er ingen garanti at den er 100% korrekt."}/>
 
             <AppHeader
+                hideBackButton
                 pageHeader={"Stevneoversikt"}
                 isLoading={isLoading}
             />

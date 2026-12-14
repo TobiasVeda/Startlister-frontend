@@ -11,19 +11,11 @@ export default function Index() {
 	const [isLoading, setIsLoading] = useState(true);
 	
 	const name = "Svømmer"
-
-	const backAction = () => {
-		if (router.canGoBack()) {
-			router.back();
-		} else {
-			router.dismissTo(`/stevne/${meetId}/klubber/${clubId}`);
-		}
-	}
+	
 	
 	return (
 		<>
 			<AppHeader
-				backAction={backAction}
 				pageHeader={"Stevnedetaljer"}
 				isLoading={isLoading}
 			/>

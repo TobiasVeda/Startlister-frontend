@@ -4,9 +4,6 @@ const prefix:string = "startlister::"
 // Settings
 export const keyDbName:string = prefix + "startlister";
 
-export const keyAutoMode:string = prefix + "autoMode";
-export const keyLightMode:string = prefix + "lightMode";
-export const keyDarkMode:string = prefix + "darkMode";
 
 export const keyMode:string = prefix + "mode";
 export const keyColor:string = prefix + "color";

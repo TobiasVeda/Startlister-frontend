@@ -73,7 +73,6 @@ export default function Index() {
     return (
         <>
             <AppHeader
-                backAction={() => router.dismissTo(`/stevne/${meetId}`)}
                 pageHeader={"Tidsskjema"}
                 isLoading={isLoading}
             />

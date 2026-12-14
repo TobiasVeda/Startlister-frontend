@@ -3,18 +3,25 @@ import {useColorScheme} from "react-native";
 import { isDynamicThemeSupported, useMaterial3Theme } from "@pchmn/expo-material3-theme";
 import {adaptNavigationTheme, MD3DarkTheme, MD3LightTheme, PaperProvider, useTheme,} from "react-native-paper";
 import {useStorage} from "@/hooks/useStorage";
-import {keyAutoMode, keyColor, keyDarkMode, keyLightMode, keyMode} from "@/constants/storageKeys"
+import {keyColor, keyMode} from "@/constants/storageKeys"
 import { ThemeProvider as NavThemeProvider, DarkTheme, DefaultTheme } from "expo-router";
 
-const ThemeContext = createContext<any>(null);
-export const useThemeProvider = () => useContext(ThemeContext);
-
+export interface Context {
+	currentMode:Modes;
+	currentColor:Colors|string;
+	isCustomColor:boolean;
+	setSystemMode:()=>void;
+	setLightMode:()=>void;
+	setDarkMode:()=>void;
+	setAutoColor:()=>void;
+	setPresetColor:(color:Colors)=>void;
+	setCustomColor:(color:string)=>void;
+}
 export enum Modes {
 	system = "system",
 	light = "light",
 	dark = "dark"
 }
-
 export enum Colors {
 	auto = "auto",
 	blue = "#00336a",
@@ -23,8 +30,24 @@ export enum Colors {
 	purple = "#6750A4",
 	pink = "#ff3399",
 	white = "#FFFFFF",
-	custom = "custom",
+	// custom = "custom",
 }
+
+const ThemeContext = createContext<Context>({
+	currentMode: Modes.light,
+	currentColor: Colors.blue,
+	isCustomColor: false,
+	setSystemMode:()=>null,
+	setLightMode:()=>null,
+	setDarkMode:()=>null,
+	setAutoColor:()=>null,
+	setPresetColor:(color:Colors)=>null,
+	setCustomColor:(color:string)=>null
+});
+export const useThemeProvider = () => useContext(ThemeContext);
+
+
+
 
 export const ThemeProvider = ({ children }:any) => {
 	const { theme, updateTheme, resetTheme } = useMaterial3Theme({fallbackSourceColor: Colors.blue});
@@ -32,10 +55,24 @@ export const ThemeProvider = ({ children }:any) => {
 	
 	// getters
 	const [currentMode, setCurrentMode] = useStorage<Modes>(keyMode, Modes.light);
-	const [currentColor, setCurrentColor] = useStorage<Colors>(keyColor, Colors.blue);
+	const [currentColor, setCurrentColor] = useStorage<Colors|string>(keyColor, Colors.blue);
+	const [isCustomColor, setIsCustomColor] = useState<boolean>(false);
 	
 	useEffect(() => {
 		updateTheme(currentColor);
+	}, []);
+	
+	// Only loop on first mount, manage state manually after 
+	// Breaks if custom color is set to same as a preset (easy for white)
+	// Still breaks on remount, but won't cause inconsistencies (would be fixed by useStroage)
+	useEffect(() => {
+		for (const c in Colors) {
+			if (currentColor === c) {
+				setIsCustomColor(true);
+				return;
+			}
+		}
+		setIsCustomColor(false);
 	}, []);
 	
 	// setters
@@ -53,17 +90,20 @@ export const ThemeProvider = ({ children }:any) => {
 		if (isDynamicThemeSupported) {
 			resetTheme();
 			setCurrentColor(Colors.auto);
+			setIsCustomColor(false);
 		}
 	};
 	const setPresetColor = (color:Colors) => {
-		if (color !== Colors.auto && color !== Colors.custom) {
+		if (color !== Colors.auto) {
 			updateTheme(color);
 			setCurrentColor(color);
+			setIsCustomColor(false);
 		}
 	};
 	const setCustomColor = (color:string) => {
 		updateTheme(color);
-		setCurrentColor(Colors.custom);
+		setCurrentColor(color);
+		setIsCustomColor(true);
 	};
 	
 	
@@ -73,19 +113,20 @@ export const ThemeProvider = ({ children }:any) => {
 	}, [theme, currentMode]);
 	
 	
-	
-	const exported = {
-		currentMode, currentColor, 
+	const exported:Context = {
+		currentMode, currentColor, isCustomColor,
 		setSystemMode, setDarkMode, setLightMode,
 		setAutoColor, setPresetColor, setCustomColor,
 	};
 
+	
+	
 	type NavTheme = React.ComponentProps<typeof NavThemeProvider>["value"];
 	const navTheme = useMemo<NavTheme>(() => {
 		const base = paperTheme.dark ? DarkTheme : DefaultTheme;
 
 		return {
-			...base, // keeps `dark` and `fonts` in the shape your React Navigation version expects
+			...base,
 			dark: paperTheme.dark,
 			colors: {
 				...base.colors,

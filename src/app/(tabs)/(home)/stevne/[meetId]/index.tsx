@@ -112,7 +112,6 @@ export default function Index() {
 	return (
 		<>
 			<AppHeader
-				backAction={() => router.dismissTo("/")}
 				pageHeader={"Stevnedetaljer"}
 				isLoading={isLoading}
 			/>

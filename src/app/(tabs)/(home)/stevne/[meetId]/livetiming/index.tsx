@@ -12,7 +12,6 @@ export default function Index() {
 	return (
 		<>
 			<AppHeader
-				backAction={() => router.dismissTo(`/stevne/${meetId}`)}
 				pageHeader={"Livetiming"}
 			/>
 			<Text>Integrert løsning Coming Soon™</Text>

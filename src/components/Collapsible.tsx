@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, {useEffect, useState} from "react";
 import { StyleSheet, View } from "react-native";
 import { Icon, Text, TouchableRipple, useTheme } from "react-native-paper";
 import Animated, {
@@ -15,12 +15,26 @@ export interface CollapsibleProps {
 	title: string;
 	rightText?: string;
 	defaultExpanded?: boolean;
+	/** When this changes, the section is set to this value. The header press still toggles it. */
+	expanded?: boolean;
 	children?: React.ReactNode;
 }
 
-export function Collapsible({ title, rightText, defaultExpanded = false, children }: CollapsibleProps) {
+export function Collapsible({
+								title,
+								rightText,
+								defaultExpanded = false,
+								expanded: expandedProp,
+								children,
+							}: CollapsibleProps) {
 	const theme = useTheme();
-	const [expanded, setExpanded] = useState<boolean>(defaultExpanded);
+	const [expanded, setExpanded] = useState<boolean>(expandedProp ?? defaultExpanded);
+
+	useEffect(() => {
+		if (expandedProp !== undefined) {
+			setExpanded(expandedProp);
+		}
+	}, [expandedProp]);
 
 	const rotation = useDerivedValue(
 		() => withTiming(expanded ? 90 : 0, { duration: 200 }),

@@ -3,6 +3,7 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "dependencies": {
+    "@expo/material-symbols": "^0.1.1",
     "@expo/ui": "~58.1.2",
     "@expo/vector-icons": "^15.1.1",
     "@pchmn/expo-material3-theme": "^1.4.0",

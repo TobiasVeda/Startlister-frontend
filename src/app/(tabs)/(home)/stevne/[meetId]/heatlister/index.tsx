@@ -56,17 +56,7 @@ export default function Index() {
         pageHeader += " for person"
     }
     const [currentDiscipline, setCurrentDiscipline] = useState<string>("");
-    
-    const filterHeats = (search:string, heats:Heat[]) => {
-        return heats.filter((x) => {
-            
-        })
-    };
-    const hasQuery = (search:string, starts:Start[]) => {
-        return starts.filter((x) => {
-            return JSON.stringify(x).toLowerCase().includes(search.toLowerCase());
-        });
-    };
+    const [expandAll, setExpandAll] = useState<boolean>(true); // TODO: proper toggle logic
     
     const DATA = useMemo(() => {
         
@@ -105,25 +95,13 @@ export default function Index() {
                 <Collapsible 
                     title={discipline.name} 
                     rightText={`${discipline.startTime === "-" ? "" : discipline.startTime}`}
-                    defaultExpanded={!!swimmerId || !!clubId}
+                    expanded={expandAll}
                 >
                     {discipline.heats.map((x:Heat, i) => (
                         <HeatBlock heat={x} />
                     ))}
                 </Collapsible>
         )
-    }
-    
-    const backAction = () => {
-        if (router.canGoBack()) {
-            router.back();
-        } else if (swimmerId && clubId)  {
-            router.dismissTo(`/stevne/${meetId}/klubber/${clubId}/${swimmerId}`);
-        } else if (clubId) {
-            router.dismissTo(`/stevne/${meetId}/klubber/${clubId}`);
-        } else {
-            router.dismissTo(`/stevne/${meetId}`)
-        }
     }
 
     const updateCurrentDiscipline = useRef((info:any) => {
@@ -133,13 +111,15 @@ export default function Index() {
 
     return (
         <>
-            <AppHeader 
-                backAction={backAction}
+            <AppHeader
                 pageHeader={pageHeader}
                 searchPlaceholder={"Søk i heatlister"}
-                searchValue={search}
                 onSearchChange={setSearch}
-                isLoading={isLoading}            
+                isLoading={isLoading}
+                // headerButtons={[
+                //     {icon: "unfold-less-horizontal", onClick: ()=> setExpandAll(false)},
+                //     {icon: "unfold-more-horizontal", onClick: ()=> setExpandAll(true) }
+                // ]}
             />
             <FloatingTitle text={currentDiscipline}/>
             <FlatList
@@ -148,6 +128,9 @@ export default function Index() {
                 renderItem={({item}) => renderDiscipline(item)}
                 onViewableItemsChanged={updateCurrentDiscipline.current}
                 contentContainerStyle={{paddingTop: 50, paddingBottom: 100}}
+                // initialNumToRender={1}
+                // maxToRenderPerBatch={1}
+                // windowSize={1}
             />
             
         </>

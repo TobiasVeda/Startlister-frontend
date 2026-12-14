@@ -218,18 +218,6 @@ export default function Index() {
         );
     };
 
-    const backAction = () => {
-        if (router.canGoBack()) {
-            router.back();
-        } else if (swimmerId && clubId)  {
-            router.dismissTo(`/stevne/${meetId}/klubber/${clubId}/${swimmerId}`);
-        } else if (clubId) {
-            router.dismissTo(`/stevne/${meetId}/klubber/${clubId}`);
-        } else {
-            router.dismissTo(`/stevne/${meetId}`)
-        }
-    }
-
     const updateCurrentDiscipline = useRef((info:any) => {
         const topmost:Discipline = info.viewableItems[0].item;
         setCurrentDiscipline(topmost.name);
@@ -238,10 +226,8 @@ export default function Index() {
     return (
         <>
             <AppHeader
-                backAction={backAction}
                 pageHeader={pageHeader}
                 searchPlaceholder={"Søk i startlister"}
-                searchValue={search}
                 onSearchChange={setSearch}
                 isLoading={isLoading}
             />

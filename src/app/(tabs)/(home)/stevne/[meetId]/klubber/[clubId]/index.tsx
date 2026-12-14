@@ -110,10 +110,8 @@ export default function Index() {
 	return (
 		<>
 			<AppHeader
-				backAction={() => router.dismissTo(`/stevne/${meetId}/klubber`)}
 				pageHeader={"Utøvere"}
 				searchPlaceholder={"Søk i utøvere"}
-				searchValue={search}
 				onSearchChange={setSearch}
 				isLoading={isLoading}
 			/>

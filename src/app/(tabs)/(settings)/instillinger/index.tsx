@@ -9,7 +9,7 @@ import {isDynamicThemeSupported} from "@pchmn/expo-material3-theme";
 
 
 export default function Index() {
-	const { currentMode, currentColor,
+	const { currentMode, currentColor, isCustomColor,
 		setSystemMode, setDarkMode, setLightMode,
 		setAutoColor, setPresetColor, setCustomColor
 		} = useThemeProvider();
@@ -172,8 +172,8 @@ export default function Index() {
                     style={{
 						backgroundColor: "#FFFFFF",
 						borderColor: theme.colors.primary,
-						borderWidth: currentColor === Colors.custom ? 5 : 0,
-						borderRadius: currentColor === Colors.custom ? 10 : 999
+						borderWidth: isCustomColor ? 5 : 0,
+						borderRadius: isCustomColor ? 10 : 999
 					}}
                     onPress={() => setViewPicker(true)}
                 />

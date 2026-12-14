@@ -1,11 +1,7 @@
 import React, {useMemo, useRef, useState} from "react";
-import {router, Stack, useLocalSearchParams} from "expo-router";
+import {router, useLocalSearchParams} from "expo-router";
 import {Text, SectionList, View, StyleSheet, FlatList} from "react-native";
-import {useAsync} from "@/hooks/useAsync";
 import {apiResults} from "@/constants/backendEndpoints";
-import Fetch from "@/utils/Fetch";
-import {SectionHeader} from "@/components/SectionHeader";
-import {ActivityIndicator, Appbar, Card, Portal, Switch, useTheme} from "react-native-paper";
 import {StartListItem} from "@/components/StartListItem";
 import FloatingToggle from "@/components/FloatingToggle";
 import {Collapsible} from "@/components/Collapsible";
@@ -14,7 +10,6 @@ import {constructSearchParams} from "@/utils/requestUtils";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyResults} from "@/constants/storageKeys";
 import AppHeader from "@/components/AppHeader";
-import {Start} from "@/app/stevne/[meetId]/startlister";
 import FloatingTitle from "@/components/FloatingTitle";
 
 
@@ -225,19 +220,7 @@ export default function Index() {
             </Collapsible>
         );
     };
-
-    const backAction = () => {
-        if (router.canGoBack()) {
-            router.back();
-        } else if (swimmerId && clubId)  {
-            router.dismissTo(`/stevne/${meetId}/klubber/${clubId}/${swimmerId}`);
-        } else if (clubId) {
-            router.dismissTo(`/stevne/${meetId}/klubber/${clubId}`);
-        } else {
-            router.dismissTo(`/stevne/${meetId}`)
-        }
-    }
-
+    
     const updateCurrentDiscipline = useRef((info:any) => {
         const topmost:Discipline = info.viewableItems[0].item;
         setCurrentDiscipline(topmost.name);
@@ -246,10 +229,8 @@ export default function Index() {
     return (
         <>
             <AppHeader
-                backAction={backAction}
                 pageHeader={pageHeader}
                 searchPlaceholder={"Søk i resultater"}
-                searchValue={search}
                 onSearchChange={setSearch}
                 isLoading={isLoading}
             />

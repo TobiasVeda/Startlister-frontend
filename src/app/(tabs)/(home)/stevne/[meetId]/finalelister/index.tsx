@@ -1,18 +1,16 @@
 import React, {useEffect, useMemo, useRef, useState} from "react";
 import {router, Stack, useLocalSearchParams} from "expo-router";
 import {Text, View, StyleSheet, SectionList, FlatList} from "react-native";
-import {useAsync} from "@/hooks/useAsync";
 import {apiFinals} from "@/constants/backendEndpoints";
-import Fetch from "@/utils/Fetch";
 import {ActivityIndicator, Switch, useTheme, Button, Appbar} from "react-native-paper";
 import {StartListItem} from "@/components/StartListItem";
-import Slider from "@react-native-community/slider";
 import {Collapsible} from "@/components/Collapsible";
 import {constructSearchParams} from "@/utils/requestUtils";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyFinals} from "@/constants/storageKeys";
 import AppHeader from "@/components/AppHeader";
 import FloatingTitle from "@/components/FloatingTitle";
+import ReserveFilter from "@/components/ReserveFilter";
 
 export interface Discipline {
     name:string;
@@ -53,6 +51,7 @@ export default function Index() {
     } else if (swimmerId) {
         pageHeader += " for person"
     }
+    const ALLRESERVES = 26;
     
     const DATA:Discipline[] = useMemo(() => {
 
@@ -77,7 +76,7 @@ export default function Index() {
                 } else if (y.comment === "Reserve") {
                     if (!showReserves) {
                         return false;
-                    } else if (currReserveCount >= reserveCount && reserveCount !== -1) {
+                    } else if (currReserveCount >= reserveCount && reserveCount !== ALLRESERVES) {
                         return false;
                     } else {
                         ++currReserveCount;
@@ -98,28 +97,6 @@ export default function Index() {
         
     }, [finals, showDeletions, showReserves, reserveCount, search]);
     
-    const reserveCountSubtitle = () => {
-        if (reserveCount === 0) {
-            return "Viser ingen reserver";
-        } else if (reserveCount === -1) {
-            return "Viser alle reserver";
-        } else {
-            return `Viser ${reserveCount} reserve${reserveCount > 1 ? "r" : ""}`;
-        }
-    };
-    
-    const increment = () => {
-        if (reserveCount === 25) {
-            return;
-        }
-        setReserveCount(reserveCount + 1);
-    };
-    const decrement = () => {
-        if (reserveCount === -1) {
-            return;
-        }
-        setReserveCount(reserveCount - 1);
-    };
     
     const renderDiscipline = (item:Discipline) => {
         
@@ -140,18 +117,7 @@ export default function Index() {
             </Collapsible>
         );
     };
-
-    const backAction = () => {
-        if (router.canGoBack()) {
-            router.back();
-        } else if (swimmerId && clubId)  {
-            router.dismissTo(`/stevne/${meetId}/klubber/${clubId}/${swimmerId}`);
-        } else if (clubId) {
-            router.dismissTo(`/stevne/${meetId}/klubber/${clubId}`);
-        } else {
-            router.dismissTo(`/stevne/${meetId}`)
-        }
-    }
+    
 
     const updateCurrentDiscipline = useRef((info:any) => {
         const topmost:Discipline = info.viewableItems[0].item;
@@ -161,44 +127,20 @@ export default function Index() {
     return (
         <>
             <AppHeader
-                backAction={backAction}
                 pageHeader={pageHeader}
                 searchPlaceholder={"Søk i finalelister"}
-                searchValue={search}
                 onSearchChange={setSearch}
                 isLoading={isLoading}
             />
 
-            <View style={styles.controls}>
-                <View style={styles.toggle}>
-                    <Text>Vis strykinger</Text>
-                    <Switch value={showDeletions} onValueChange={() => setShowDeletions(!showDeletions)} />
-                </View>
-
-                <View style={styles.toggle}>
-                    <Text>Vis reserver</Text>
-                    <Switch value={showReserves} onValueChange={() => setShowReserves(!showReserves)} />
-                </View>
-
-                {showReserves && (
-                    <View style={styles.reserveControls}>
-                        <Text style={styles.reserveLabel}>{reserveCountSubtitle()}</Text>
-                        <Button icon="minus" mode="elevated" onPress={decrement} compact>{""}</Button>
-                        <Slider
-                            style={styles.slider}
-                            step={1}
-                            value={reserveCount}
-                            onValueChange={setReserveCount}
-                            minimumValue={-1}
-                            maximumValue={25}
-                            thumbTintColor={theme.colors.primary}
-                            minimumTrackTintColor={theme.colors.primary}
-                            maximumTrackTintColor={theme.colors.surfaceVariant}
-                        />
-                        <Button icon="plus" mode="elevated" onPress={increment} compact>{""}</Button>
-                    </View>
-                )}
-            </View>
+            <ReserveFilter
+                showDeletions={showDeletions}
+                onShowDeletionsChange={setShowDeletions}
+                showReserves={showReserves}
+                onShowReservesChange={setShowReserves}
+                reserveCount={reserveCount}
+                onReserveCountChange={setReserveCount}
+            />
 
             {/*<FloatingTitle text={currentDiscipline}/>*/}
             <FlatList
@@ -211,32 +153,3 @@ export default function Index() {
         </>
     );
 }
-
-const styles = StyleSheet.create({
-    controls: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "flex-start",
-        gap: 12,
-        paddingHorizontal: 8,
-    },
-    toggle: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 4,
-    },
-    reserveControls: {
-        flex: 1,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 4,
-    },
-    slider: {
-        flex: 1,
-        height: 40,
-    },
-    reserveLabel: {
-        minWidth: 36,
-        textAlign: "center",
-    },
-});

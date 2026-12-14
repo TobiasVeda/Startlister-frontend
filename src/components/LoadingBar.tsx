@@ -110,7 +110,7 @@ export default function LoadingBar({
 					style={styles.popup}
 				>
 					<Card style={{ backgroundColor: theme.colors.errorContainer }}>
-						<View style={styles.row}>
+						<View style={[styles.row, {height: 50}]}>
 							<Icon
 								source="alert-outline"
 								size={ICON_SIZE}

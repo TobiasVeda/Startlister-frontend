@@ -12,7 +12,6 @@ import {styles} from "reanimated-color-picker/lib/src/styles";
 const NativeNavBar = () => {
 	const theme = useTheme();
 
-
 	return (
 		<NativeTabs
 			tintColor={theme.colors.onSurfaceVariant}
@@ -22,7 +21,7 @@ const NativeNavBar = () => {
 			}}
 			backgroundColor={theme.colors.elevation.level2}
 			indicatorColor={theme.colors.secondaryContainer}
-			rippleColor={theme.colors.primary}
+			rippleColor={theme.colors.inversePrimary}
 		>
 			<NativeTabs.Trigger name="(home)">
 				<NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
