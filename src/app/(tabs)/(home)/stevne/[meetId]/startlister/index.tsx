@@ -180,6 +180,20 @@ export default function Index() {
     const renderNoClass = (item:Discipline) => {
         return(
             <Collapsible title={item.name} defaultExpanded={!!swimmerId || !!clubId}>
+                {/*<FlatList */}
+                {/*    data={item.starts}*/}
+                {/*    renderItem={({item})=>(*/}
+                {/*        <StartListItem*/}
+                {/*            number={item.rank}*/}
+                {/*            name={item.name}*/}
+                {/*            club={item.club}*/}
+                {/*            class={item.class}*/}
+                {/*            time={item.regTime}*/}
+                {/*            text={"Heat: " + item.heat + ", Bane: " + item.lane}*/}
+                {/*            HC={item.HC !== "" ? `${item.HC} ${parseInt(item.percent)}%` : ""}*/}
+                {/*        />*/}
+                {/*    )}*/}
+                {/*/>*/}
                 {item.starts.map((x:Start, i:number) => (
                     <StartListItem
                         number={x.rank}

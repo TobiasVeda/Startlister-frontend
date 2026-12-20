@@ -17,6 +17,7 @@ export const keySchedule = prefix + "schedule";
 export const keyFinals = prefix + "finals";
 export const keyClubs = prefix + "clubs";
 export const keySwimmers = prefix + "swimmers";
+export const keySwimmerDetails = prefix + "swimmerDetails";
 export const keyResults = prefix + "results";
 export const keyStartlists = prefix + "startlists";
 export const keyHeatlists = prefix + "heatlists";

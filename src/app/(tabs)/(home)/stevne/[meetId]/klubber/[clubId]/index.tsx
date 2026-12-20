@@ -140,14 +140,16 @@ export default function Index() {
 
 				<SectionHeader title={"Lister for utøvere"}/>
 				{DATA.map((x:Swimmer, i) => (
-					<ExpandableListItem title={x.name}>
-							<View style={{justifyContent: "space-between", flexDirection: "column"}}>
-								{x.hasStartlists && <SmallListItem squareTop={isSquared[0].top} squareBottom={isSquared[0].bottom} title={`Startlister for ${x.name}`} href={`/stevne/${meetId}/startlister/${constructSearchParams([{key: "swimmerId", value: `${x.swimmerId}`}])}`}/>}
-								{x.hasHeatlists && <SmallListItem squareTop={isSquared[1].top} squareBottom={isSquared[1].bottom} title={`Heatlister for ${x.name}`} href={`/stevne/${meetId}/heatlister/${constructSearchParams([{key: "swimmerId", value: `${x.swimmerId}`}])}`}/>}
-								{x.hasResults && <SmallListItem squareTop={isSquared[2].top} squareBottom={isSquared[2].bottom} title={`Resultater for ${x.name}`} href={`/stevne/${meetId}/resultater/${constructSearchParams([{key: "swimmerId", value: `${x.swimmerId}`}])}`}/>}
-								{x.hasFinals && <SmallListItem squareTop={isSquared[3].top} squareBottom={isSquared[3].bottom} title={`Finalelister for ${x.name}`} href={`/stevne/${meetId}/finalelister/${constructSearchParams([{key: "swimmerId", value: `${x.swimmerId}`}])}`}/>}
-							</View>
-					</ExpandableListItem>
+					<ListItem icon={"account-outline"} title={x.name} href={`/stevne/${meetId}/${x.swimmerId}`}/>
+					// <ExpandableListItem title={x.name}>
+					// 		<View style={{justifyContent: "space-between", flexDirection: "column"}}>
+					//			
+					// 			{x.hasStartlists && <SmallListItem squareTop={isSquared[0].top} squareBottom={isSquared[0].bottom} title={`Startlister for ${x.name}`} href={`/stevne/${meetId}/startlister/${constructSearchParams([{key: "swimmerId", value: `${x.swimmerId}`}])}`}/>}
+					// 			{x.hasHeatlists && <SmallListItem squareTop={isSquared[1].top} squareBottom={isSquared[1].bottom} title={`Heatlister for ${x.name}`} href={`/stevne/${meetId}/heatlister/${constructSearchParams([{key: "swimmerId", value: `${x.swimmerId}`}])}`}/>}
+					// 			{x.hasResults && <SmallListItem squareTop={isSquared[2].top} squareBottom={isSquared[2].bottom} title={`Resultater for ${x.name}`} href={`/stevne/${meetId}/resultater/${constructSearchParams([{key: "swimmerId", value: `${x.swimmerId}`}])}`}/>}
+					// 			{x.hasFinals && <SmallListItem squareTop={isSquared[3].top} squareBottom={isSquared[3].bottom} title={`Finalelister for ${x.name}`} href={`/stevne/${meetId}/finalelister/${constructSearchParams([{key: "swimmerId", value: `${x.swimmerId}`}])}`}/>}
+					// 		</View>
+					// </ExpandableListItem>
 				))}
 			
 			</ScrollView>
