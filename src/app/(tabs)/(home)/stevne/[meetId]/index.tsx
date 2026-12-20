@@ -130,10 +130,10 @@ export default function Index() {
 				{details?.lists?.hasHeatlist && <ListItem title={"Heatlister"} href={`${path}/heatlister`}/>}
 				{details?.lists?.hasResults && <ListItem title={"Resultater"} href={`${path}/resultater`}/>}
 				{details?.lists?.hasFinals && <ListItem title={"Finalelister"} href={`${path}/finalelister`}/>}
-				{details?.lists?.hasSchedule && <ListItem title={"Tidsskjema"} href={`${path}/tidsskjema`}/>}
-				{details?.lists?.hasClubsSwimmers && <ListItem title={"Klubber & Personer"} href={`${path}/klubber`}/>}
-				{details?.lists?.hasLogin && <ListItem title={"Strykninger & Lagoppsett"} href={`${path}/strykningerlagoppsett`}/>}
-				{details?.lists?.hasLivetiming && <ListItem title={"Livetiming"} href={`${path}/livetiming`}/>}
+				{details?.lists?.hasSchedule && <ListItem icon={"file-clock-outline"} title={"Tidsskjema"} href={`${path}/tidsskjema`}/>}
+				{details?.lists?.hasClubsSwimmers && <ListItem icon={"file-account-outline"} title={"Klubber & Personer"} href={`${path}/klubber`}/>}
+				{details?.lists?.hasLogin && <ListItem icon={"file-document-remove-outline"} title={"Strykninger & Lagoppsett"} href={`${path}/strykningerlagoppsett`}/>}
+				{details?.lists?.hasLivetiming && <ListItem icon={"timer-outline"} title={"Livetiming"} href={`${path}/livetiming`}/>}
 
 				<SectionHeader title={"Eksterne Dokumenter og Koblinger"}/>
 				{details?.documents?.map((x, i:number)=>(
@@ -141,16 +141,24 @@ export default function Index() {
 						key={"doc"+i} 
 						icon={x.url.includes(".xml") || x.url.includes(".lef") ? "xml" : "file-document-outline"} 
 						title={x.name} 
-						subtitle={x.url} 
+						// subtitle={x.url} 
 						externHref={x.url}
 					/>
 				))}
 
 				<SectionHeader title={"Åpne stevne i:"}/>
-				<ListItem icon={"open-in-app"} title={"Medley"} subtitle={`https://www.medley.no/stevne.aspx?stevneid=${meetId}`} externHref={`https://www.medley.no/stevne.aspx?stevneid=${meetId}`}/>
-				<ListItem icon={"open-in-app"} title={"Livetiming"} subtitle={`https://livetiming.medley.no/stevnedetaljer.aspx?stevnenr=${meetId}`} externHref={`https://livetiming.medley.no/stevnedetaljer.aspx?stevnenr=${meetId}`}/>
-				<ListItem icon={"open-in-app"} title={"Livetiming - Mobil"} subtitle={`https://ltmobil.medley.no/stevne.aspx?stevnenr=${meetId}`} externHref={`https://ltmobil.medley.no/stevne.aspx?stevnenr=${meetId}`}/>
-				<ListItem icon={"open-in-app"} title={"Liveswim"} subtitle={`https://www.liveswim.no/stevne/${meetId}`} externHref={`https://www.liveswim.no/stevne/${meetId}`}/>
+				<ListItem icon={"open-in-app"} title={"Medley"} 
+						  // subtitle={`https://www.medley.no/stevne.aspx?stevneid=${meetId}`} 
+						  externHref={`https://www.medley.no/stevne.aspx?stevneid=${meetId}`}/>
+				<ListItem icon={"open-in-app"} title={"Livetiming"} 
+						  // subtitle={`https://livetiming.medley.no/stevnedetaljer.aspx?stevnenr=${meetId}`} 
+						  externHref={`https://livetiming.medley.no/stevnedetaljer.aspx?stevnenr=${meetId}`}/>
+				<ListItem icon={"open-in-app"} title={"Livetiming - Mobil"} 
+						  // subtitle={`https://ltmobil.medley.no/stevne.aspx?stevnenr=${meetId}`} 
+						  externHref={`https://ltmobil.medley.no/stevne.aspx?stevnenr=${meetId}`}/>
+				<ListItem icon={"open-in-app"} title={"Liveswim"} 
+						  // subtitle={`https://www.liveswim.no/stevne/${meetId}`} 
+						  externHref={`https://www.liveswim.no/stevne/${meetId}`}/>
 				
 			</ScrollView>
 		</>

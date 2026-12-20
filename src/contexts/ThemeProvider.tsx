@@ -16,6 +16,7 @@ export interface Context {
 	setAutoColor:()=>void;
 	setPresetColor:(color:Colors)=>void;
 	setCustomColor:(color:string)=>void;
+	hasDynamicTheme:boolean;
 }
 export enum Modes {
 	system = "system",
@@ -42,7 +43,8 @@ const ThemeContext = createContext<Context>({
 	setDarkMode:()=>null,
 	setAutoColor:()=>null,
 	setPresetColor:(color:Colors)=>null,
-	setCustomColor:(color:string)=>null
+	setCustomColor:(color:string)=>null,
+	hasDynamicTheme: false
 });
 export const useThemeProvider = () => useContext(ThemeContext);
 
@@ -57,9 +59,12 @@ export const ThemeProvider = ({ children }:any) => {
 	const [currentMode, setCurrentMode] = useStorage<Modes>(keyMode, Modes.light);
 	const [currentColor, setCurrentColor] = useStorage<Colors|string>(keyColor, Colors.blue);
 	const [isCustomColor, setIsCustomColor] = useState<boolean>(false);
+	const hasDynamicTheme = isDynamicThemeSupported;
 	
 	useEffect(() => {
-		updateTheme(currentColor);
+		if (currentColor !== Colors.auto) {
+			updateTheme(currentColor);
+		}
 	}, []);
 	
 	// Only loop on first mount, manage state manually after 
@@ -87,7 +92,7 @@ export const ThemeProvider = ({ children }:any) => {
 	};
 
 	const setAutoColor = () => {
-		if (isDynamicThemeSupported) {
+		if (hasDynamicTheme) {
 			resetTheme();
 			setCurrentColor(Colors.auto);
 			setIsCustomColor(false);
@@ -110,13 +115,14 @@ export const ThemeProvider = ({ children }:any) => {
 	const paperTheme = useMemo(() => {
 		const isDark = (colorScheme === "dark" && currentMode === Modes.system) || currentMode === Modes.dark;
 		return isDark ? { ...MD3DarkTheme, colors: theme.dark } : { ...MD3LightTheme, colors: theme.light };
-	}, [theme, currentMode]);
+	}, [theme, currentMode, colorScheme]);
 	
 	
 	const exported:Context = {
 		currentMode, currentColor, isCustomColor,
 		setSystemMode, setDarkMode, setLightMode,
 		setAutoColor, setPresetColor, setCustomColor,
+		hasDynamicTheme
 	};
 
 	

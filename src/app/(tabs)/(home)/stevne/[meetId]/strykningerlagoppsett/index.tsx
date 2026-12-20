@@ -2,7 +2,7 @@ import React, {useMemo, useState} from "react";
 import {router, Stack, useLocalSearchParams } from "expo-router";
 import {Text, View, ScrollView, FlatList} from "react-native";
 import {apiClubs} from "@/constants/backendEndpoints";
-import {ActivityIndicator, Appbar, Button, SegmentedButtons } from "react-native-paper";
+import {ActivityIndicator, Appbar, Button, SegmentedButtons, useTheme} from "react-native-paper";
 import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyClubs, keyOpenLoginIn} from "@/constants/storageKeys";
 import {ExpandableListItem} from "@/components/ExpandableListItem";
@@ -48,7 +48,7 @@ enum Lists {
 export default function Index() {
 	const { meetId } = useLocalSearchParams<{meetId:string}>();
 	const [preferredSite, setPreferredSite] = useStorage<Externals>(keyOpenLoginIn, Externals.ltmobil);
-
+	const theme = useTheme();
 	const [isLoading, setIsLoading] = useState(true);
 	const [clubs, setClubs] = useLazyFetch<Clubs>(
 		`${keyClubs}/${meetId}`,
@@ -120,26 +120,41 @@ export default function Index() {
 				onSearchChange={setSearch}
 				isLoading={isLoading}
 			/>
-			
-			<Text>Åpne i:</Text>
-			<SegmentedButtons
-				value={preferredSite}
-				onValueChange={setPreferredSite}
-				buttons={[
-					{
-						value: Externals.livetiming,
-						label: "Livetiming"
-					},
-					{
-						value: Externals.ltmobil,
-						label: "Lt - Mobil"
-					},
-					{
-						value: Externals.liveswim,
-						label: "Liveswim"
-					}
-				]}
-			/>
+
+			<View style={{margin: 1.5}}>
+				<View style={{gap: 10, borderRadius: 8, backgroundColor: theme.colors.primary, marginBottom: -25}}>
+					<Text style={{color: theme.colors.onPrimary, margin: 4, height: 40}}>
+						Åpne i:
+					</Text>
+				</View>
+				<SegmentedButtons
+					value={preferredSite}
+					onValueChange={setPreferredSite}
+					buttons={[
+						{
+							value: Externals.livetiming,
+							label: "Livetiming",
+							style: {
+								backgroundColor: preferredSite === Externals.livetiming ? theme.colors.secondaryContainer : theme.colors.elevation.level1,
+							},
+						},
+						{
+							value: Externals.ltmobil,
+							label: "Lt - Mobil",
+							style: {
+								backgroundColor: preferredSite === Externals.ltmobil ? theme.colors.secondaryContainer : theme.colors.elevation.level1,
+							},
+						},
+						{
+							value: Externals.liveswim,
+							label: "Liveswim",
+							style: {
+								backgroundColor: preferredSite === Externals.liveswim ? theme.colors.secondaryContainer : theme.colors.elevation.level1,
+							},
+						}
+					]}
+				/>
+			</View>
 			
 			<FlatList 
 				data={DATA}

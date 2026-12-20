@@ -8,6 +8,7 @@ export const apiFinals = baseUrl + "finals";
 export const apiClubs = baseUrl + "clubs";
 export const apiSwimmers = baseUrl + "swimmers";
 export const apiSwimmerDetails = baseUrl + "swimmerDetails";
+export const apiIntermediateResults = baseUrl + "intermediateResults";
 export const apiResults = baseUrl + "results";
 export const apiStartlists = baseUrl + "startlists";
 export const apiHeatlists = baseUrl + "heatlists";

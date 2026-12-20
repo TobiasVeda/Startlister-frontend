@@ -10,8 +10,9 @@ import {apiStartlists, apiSwimmerDetails} from "@/constants/backendEndpoints";
 import {Discipline} from "@/app/(tabs)/(home)/stevne/[meetId]/startlister";
 import {SectionHeader} from "@/components/SectionHeader";
 import {ResultItem} from "@/components/ResultItem";
-import {FlatList, View} from "react-native";
+import {FlatList, View, Text} from "react-native";
 import DetailsCard from "@/components/MeetDetails";
+import {useTheme} from "react-native-paper";
 
 export interface SwimmerDetails {
 	swimmerName:string;
@@ -50,6 +51,7 @@ export default function Index() {
 		},
 		setIsLoading
 	);
+	const theme = useTheme();
 	
 	const DATA = useMemo(()=> {
 		return details.starts;
@@ -78,7 +80,7 @@ export default function Index() {
 							prize={item.result?.prize}
 							diff={item.result?.diff}
 						>
-							<View></View>
+							<Text style={{color: theme.colors.onPrimary}}>Mellomtider Coming Soon™</Text>
 						</ResultItem>
 					</>
 				)}
@@ -87,8 +89,7 @@ export default function Index() {
 						icon={"account-outline"}
 						header={details.swimmerName}
 						entries={[
-							[{th: details.swimmerClub}],
-							[{th: details.swimmerYear}]
+							[{th: `${details.swimmerClub} · ${details.swimmerYear}`}]
 						]}
 					/>
 				)}

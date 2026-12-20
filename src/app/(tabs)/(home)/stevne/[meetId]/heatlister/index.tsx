@@ -56,7 +56,8 @@ export default function Index() {
         pageHeader += " for person"
     }
     const [currentDiscipline, setCurrentDiscipline] = useState<string>("");
-    const [expandAll, setExpandAll] = useState<boolean>(true); // TODO: proper toggle logic
+    const [expandAll, setExpandAll] = useState<boolean>(true); // TODO: flip on manual toggle
+    
     
     const DATA = useMemo(() => {
         
@@ -116,10 +117,9 @@ export default function Index() {
                 searchPlaceholder={"Søk i heatlister"}
                 onSearchChange={setSearch}
                 isLoading={isLoading}
-                // headerButtons={[
-                //     {icon: "unfold-less-horizontal", onClick: ()=> setExpandAll(false)},
-                //     {icon: "unfold-more-horizontal", onClick: ()=> setExpandAll(true) }
-                // ]}
+                headerButtons={[
+                    {icon: expandAll ? "unfold-less-horizontal" : "unfold-more-horizontal", onClick: ()=> setExpandAll(!expandAll)},
+                ]}
             />
             <FloatingTitle text={currentDiscipline}/>
             <FlatList

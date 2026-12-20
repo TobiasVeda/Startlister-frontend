@@ -18,6 +18,11 @@ export default function Index() {
 			<SectionHeader title={"Åpne Livetiming i:"}/>
 			<ListItem icon={"open-in-app"} title={"Livetiming - Mobil"} subtitle={`https://ltmobil.medley.no/livetiming.aspx?stevnenr=${meetId}`} externHref={`https://ltmobil.medley.no/livetiming.aspx?stevnenr=${meetId}`}/>
 			<ListItem icon={"open-in-app"} title={"Liveswim"} subtitle={`https://www.liveswim.no/livetiming/${meetId}`} externHref={`https://www.liveswim.no/livetiming/${meetId}`}/>
+			
+			
+			{/*<LtLane squareBottom lane={1} name={"Vedå"} club={"Varodd"} class={"Senior"} time={"123"} progress={50} diff={"+50"} >*/}
+			{/*	<Text>aaa</Text>*/}
+			{/*</LtLane>*/}
 		</>
 		
 	);
