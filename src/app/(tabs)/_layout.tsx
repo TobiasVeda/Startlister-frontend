@@ -1,12 +1,8 @@
 import {Stack, Tabs} from "expo-router";
 import React from "react";
-import {ThemeProvider} from "@/contexts/ThemeProvider";
-import NavFAB from "@/components/NavFAB";
 import {Platform, View} from "react-native";
 import { NativeTabs } from 'expo-router/native-tabs';
 import {Icon, useTheme} from "react-native-paper";
-import {styles} from "reanimated-color-picker/lib/src/styles";
-
 
 
 const NativeNavBar = () => {

@@ -4,7 +4,7 @@ import {Text, View, SectionList, FlatList} from "react-native";
 import {useAsync} from "@/hooks/useAsync";
 import { apiHeatlists } from "@/constants/backendEndpoints";
 import Fetch from "@/utils/Fetch";
-import {ActivityIndicator, Appbar, Searchbar} from "react-native-paper";
+import {ActivityIndicator, Appbar, Portal, Searchbar} from "react-native-paper";
 import HeatBlock from "@/components/HeatBlock";
 import {Collapsible} from "@/components/Collapsible";
 import {constructSearchParams} from "@/utils/requestUtils";
@@ -13,6 +13,8 @@ import {keyHeatlists} from "@/constants/storageKeys";
 import LoadingBar from "@/components/LoadingBar";
 import AppHeader from "@/components/AppHeader";
 import FloatingTitle from "@/components/FloatingTitle";
+import ExpandableSectionList from "@/components/ExpandableSectionList";
+import {SectionHeader} from "@/components/SectionHeader";
 
 export interface Discipline {
     name:string,
@@ -55,9 +57,9 @@ export default function Index() {
     } else if (swimmerId) {
         pageHeader += " for person"
     }
-    const [currentDiscipline, setCurrentDiscipline] = useState<string>("");
-    const [expandAll, setExpandAll] = useState<boolean>(true); // TODO: flip on manual toggle
     
+    // If the stack button should show "expand all" og "collapse all"
+    const [allExpanded, setAllExpanded] = useState<boolean>(true);
     
     const DATA = useMemo(() => {
         
@@ -66,7 +68,13 @@ export default function Index() {
         });
         // Match with a discipline name, return all heats in matched discipline
         if (disciplineFilter.length > 0) {
-            return disciplineFilter;
+            return disciplineFilter.map((x, i)=>{
+                return {
+                    title: x.name,
+                    subtitle: x.startTime,
+                    data: x.heats
+                }
+            });
         }
         
         const heatFilter:Discipline[] = heatlists.flatMap((x:Discipline) => {
@@ -85,30 +93,16 @@ export default function Index() {
         });
         
         // Return only heats with a match
-        return heatFilter;
+        return heatFilter.map((x, i)=>{
+            return {
+                title: x.name,
+                subtitle: x.startTime,
+                data: x.heats
+            }
+        });
         
     }, [heatlists, search]);
     
-    
-
-    const renderDiscipline = (discipline:Discipline) => {
-        return (
-                <Collapsible 
-                    title={discipline.name} 
-                    rightText={`${discipline.startTime === "-" ? "" : discipline.startTime}`}
-                    expanded={expandAll}
-                >
-                    {discipline.heats.map((x:Heat, i) => (
-                        <HeatBlock heat={x} />
-                    ))}
-                </Collapsible>
-        )
-    }
-
-    const updateCurrentDiscipline = useRef((info:any) => {
-        const topmost:Discipline = info.viewableItems[0].item;
-        setCurrentDiscipline(topmost.name);
-    });
 
     return (
         <>
@@ -118,19 +112,19 @@ export default function Index() {
                 onSearchChange={setSearch}
                 isLoading={isLoading}
                 headerButtons={[
-                    {icon: expandAll ? "unfold-less-horizontal" : "unfold-more-horizontal", onClick: ()=> setExpandAll(!expandAll)},
+                    {
+                        icon: allExpanded ?  "unfold-less-horizontal" : "unfold-more-horizontal", 
+                        onClick: ()=> setAllExpanded(!allExpanded)
+                    },
                 ]}
             />
-            <FloatingTitle text={currentDiscipline}/>
-            <FlatList
+            
+            <ExpandableSectionList 
                 data={DATA}
-                keyExtractor={(item, index) => index.toString()}
-                renderItem={({item}) => renderDiscipline(item)}
-                onViewableItemsChanged={updateCurrentDiscipline.current}
-                contentContainerStyle={{paddingTop: 50, paddingBottom: 100}}
-                // initialNumToRender={1}
-                // maxToRenderPerBatch={1}
-                // windowSize={1}
+                renderItem={(item)=><HeatBlock heat={item} />}
+                allExpanded={allExpanded}
+                showSection
+                defaultSectionTitle={"Ingen heatlister enda"}
             />
             
         </>

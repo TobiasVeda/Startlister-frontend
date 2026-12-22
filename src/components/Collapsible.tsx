@@ -1,9 +1,8 @@
-import React, {useEffect, useState} from "react";
+
+import React from "react";
 import { StyleSheet, View } from "react-native";
 import { Icon, Text, TouchableRipple, useTheme } from "react-native-paper";
 import Animated, {
-	FadeIn,
-	FadeOut,
 	useAnimatedStyle,
 	useDerivedValue,
 	withTiming,
@@ -14,77 +13,73 @@ const RADIUS = 12;
 export interface CollapsibleProps {
 	title: string;
 	rightText?: string;
-	defaultExpanded?: boolean;
-	/** When this changes, the section is set to this value. The header press still toggles it. */
-	expanded?: boolean;
-	children?: React.ReactNode;
+	isExpanded: boolean;
+	onStateChange: (isExpanded: boolean) => void;
 }
 
 export function Collapsible({
 								title,
 								rightText,
-								defaultExpanded = false,
-								expanded: expandedProp,
-								children,
+								isExpanded,
+								onStateChange,
 							}: CollapsibleProps) {
 	const theme = useTheme();
-	const [expanded, setExpanded] = useState<boolean>(expandedProp ?? defaultExpanded);
-
-	useEffect(() => {
-		if (expandedProp !== undefined) {
-			setExpanded(expandedProp);
-		}
-	}, [expandedProp]);
 
 	const rotation = useDerivedValue(
-		() => withTiming(expanded ? 90 : 0, { duration: 200 }),
-		[expanded]
+		() => withTiming(isExpanded ? 90 : 0, { duration: 200 }),
+		[isExpanded]
 	);
+
 	const chevronStyle = useAnimatedStyle(() => ({
 		transform: [{ rotate: `${rotation.value}deg` }],
 	}));
 
 	return (
-		<View>
-			<TouchableRipple
-				onPress={() => setExpanded((e) => !e)}
-				accessibilityRole="button"
-				accessibilityState={{ expanded }}
-				style={[styles.header, { backgroundColor: theme.colors.secondary }]}
-			>
-				<View style={styles.row}>
-					<Animated.View style={chevronStyle}>
-						<Icon source="chevron-right" size={22} color={theme.colors.onSecondary} />
-					</Animated.View>
+		<TouchableRipple
+			onPress={() => onStateChange(!isExpanded)}
+			accessibilityRole="button"
+			accessibilityState={{ expanded: isExpanded }}
+			style={[
+				styles.header,
+				{ backgroundColor: theme.colors.secondary },
+			]}
+		>
+			<View style={styles.row}>
+				<Animated.View style={chevronStyle}>
+					<Icon
+						source="chevron-right"
+						size={22}
+						color={theme.colors.onSecondary}
+					/>
+				</Animated.View>
 
+				<Text
+					variant="titleSmall"
+					style={[
+						styles.title,
+						{ color: theme.colors.onSecondary },
+					]}
+					numberOfLines={1}
+				>
+					{title}
+				</Text>
+
+				{rightText ? (
 					<Text
 						variant="titleSmall"
-						style={[styles.title, { color: theme.colors.onSecondary }]}
-						numberOfLines={1}
+						style={{ color: theme.colors.onSecondary }}
 					>
-						{title}
+						{rightText}
 					</Text>
-
-					{rightText ? (
-						<Text variant="titleSmall" style={{ color: theme.colors.onSecondary }}>
-							{rightText}
-						</Text>
-					) : null}
-				</View>
-			</TouchableRipple>
-
-			{expanded && (
-				<Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(100)}>
-					{children}
-				</Animated.View>
-			)}
-		</View>
+				) : null}
+			</View>
+		</TouchableRipple>
 	);
 }
 
 const styles = StyleSheet.create({
 	header: {
-		marginHorizontal: 2, // same width as StartListItem's card
+		marginHorizontal: 2,
 		marginVertical: 3,
 		borderRadius: RADIUS,
 		paddingVertical: 8,
@@ -96,6 +91,6 @@ const styles = StyleSheet.create({
 		gap: 8,
 	},
 	title: {
-		flex: 1, // pushes rightText to the far right
+		flex: 1,
 	},
 });

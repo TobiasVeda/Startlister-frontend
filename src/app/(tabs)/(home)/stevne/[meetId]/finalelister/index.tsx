@@ -11,6 +11,7 @@ import {keyFinals} from "@/constants/storageKeys";
 import AppHeader from "@/components/AppHeader";
 import FloatingTitle from "@/components/FloatingTitle";
 import ReserveFilter from "@/components/ReserveFilter";
+import ExpandableSectionList from "@/components/ExpandableSectionList";
 
 export interface Discipline {
     name:string;
@@ -43,8 +44,8 @@ export default function Index() {
     const [showReserves, setShowReserves] = useState<boolean>(true);
     const [reserveCount, setReserveCount] = useState<number>(2);
     const [search, setSearch] = useState("");
-    const [currentDiscipline, setCurrentDiscipline] = useState<string>("");
-    
+    const [allExpanded, setAllExpanded] = useState<boolean>(true);
+
     let pageHeader:string = "Finalelister";
     if (clubId) { // If both, club will take priority (API behaviour)
         pageHeader += " for klubb"
@@ -53,7 +54,7 @@ export default function Index() {
     }
     const ALLRESERVES = 26;
     
-    const DATA:Discipline[] = useMemo(() => {
+    const DATA = useMemo(() => {
 
         let newFilter:Discipline[] = finals;
         const disciplineFilter:Discipline[] = finals.filter((x:Discipline) => {
@@ -64,7 +65,7 @@ export default function Index() {
             newFilter = disciplineFilter;
         }
         
-        return newFilter.flatMap((x:Discipline) => {
+        newFilter = newFilter.flatMap((x:Discipline) => {
             let currReserveCount = 0;
             
             const newEntries = x.entries.filter((y:Entry) => {
@@ -95,34 +96,33 @@ export default function Index() {
             return [];            
         });
         
+        return newFilter.map((x, i) => {
+            return {
+                title: x.name,
+                subtitle: "",
+                data: x.entries
+            }
+        });
+        
     }, [finals, showDeletions, showReserves, reserveCount, search]);
     
     
-    const renderDiscipline = (item:Discipline) => {
-        
+    const renderDiscipline = (item:Entry) => {
         return (
-            <Collapsible title={item.name} defaultExpanded={!!swimmerId || !!clubId}>
-                {item.entries.map((x:Entry, i:number) => (
-                    <StartListItem
-                        number={isNaN(parseInt(x.rank)) ? 0 : parseInt(x.rank)}
-                        name={x.name}
-                        club={x.club}
-                        class={x.class}
-                        time={x.endTime}
-                        text={x.comment}
-                        HC={""}
-                        p={isNaN(parseInt(x.rank)) || x.comment === "Strøket" || x.comment === "Reserve"}
-                    />
-                ))}
-            </Collapsible>
+            <StartListItem
+                number={isNaN(parseInt(item.rank)) ? 0 : parseInt(item.rank)}
+                name={item.name}
+                club={item.club}
+                class={item.class}
+                time={item.endTime}
+                text={item.comment}
+                HC={""}
+                p={isNaN(parseInt(item.rank)) || item.comment === "Strøket" || item.comment === "Reserve"}
+            />
         );
     };
     
-
-    const updateCurrentDiscipline = useRef((info:any) => {
-        const topmost:Discipline = info.viewableItems[0].item;
-        setCurrentDiscipline(topmost.name);
-    });
+    
     
     return (
         <>
@@ -131,6 +131,12 @@ export default function Index() {
                 searchPlaceholder={"Søk i finalelister"}
                 onSearchChange={setSearch}
                 isLoading={isLoading}
+                headerButtons={[
+                    {
+                        icon: allExpanded ?  "unfold-less-horizontal" : "unfold-more-horizontal",
+                        onClick: ()=> setAllExpanded(!allExpanded)
+                    },
+                ]}
             />
 
             <ReserveFilter
@@ -141,13 +147,15 @@ export default function Index() {
                 reserveCount={reserveCount}
                 onReserveCountChange={setReserveCount}
             />
-
-            {/*<FloatingTitle text={currentDiscipline}/>*/}
-            <FlatList
+            
+            <ExpandableSectionList 
                 data={DATA}
-                renderItem={({item}) => renderDiscipline(item)}
-                onViewableItemsChanged={updateCurrentDiscipline.current}
-                contentContainerStyle={{paddingTop: 50, paddingBottom: 100}}
+                renderItem={renderDiscipline}
+                allExpanded={allExpanded}
+                topOffset={0}
+                bottomOffset={100}
+                showSection
+                defaultSectionTitle={"Ingen finalelister enda"}
             />
              
         </>

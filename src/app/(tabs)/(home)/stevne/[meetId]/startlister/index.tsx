@@ -12,6 +12,7 @@ import {useLazyFetch} from "@/hooks/useLazyFetch";
 import {keyStartlists} from "@/constants/storageKeys";
 import AppHeader from "@/components/AppHeader";
 import FloatingTitle from "@/components/FloatingTitle";
+import ExpandableSectionList from "@/components/ExpandableSectionList";
 
 export interface Discipline {
     name:string;
@@ -57,16 +58,22 @@ export default function Index() {
     } else if (swimmerId) {
         pageHeader += " for person"
     }
-    const [currentDiscipline, setCurrentDiscipline] = useState<string>("")
-    
-    const DATA_NO_CLASS:Discipline[] = useMemo(() => {
+    const [allExpanded, setAllExpanded] = useState<boolean>(true);
+
+    const DATA_NO_CLASS = useMemo(() => {
 
         const disciplineFilter = startlists.filter((x:Discipline) => {
             return x.name.toLowerCase().includes(search.toLowerCase());
         });
         // Match with a discipline name, return all heats in matched discipline
         if (disciplineFilter.length > 0) {
-            return disciplineFilter;
+            return disciplineFilter.map((x, i) => {
+                return {
+                    title: x.name,
+                    subtitle: "",
+                    data: x.starts
+                }
+            });
         }
 
         const startFilter:Discipline[] = startlists.flatMap((x:Discipline) => {
@@ -84,7 +91,13 @@ export default function Index() {
             return [];
         });
         
-        return startFilter;
+        return startFilter.map((x, i) => {
+            return {
+                title: x.name,
+                subtitle: "",
+                data: x.starts
+            }
+        });
         
     }, [startlists, search]);
 
@@ -117,17 +130,29 @@ export default function Index() {
     }, [startlists]);
     
     
-    const DATA_CLASS_FILTERED:DisciplineClass[] = useMemo(() => {
+    const DATA_CLASS_FILTERED = useMemo(() => {
         
         if (!groupByClass) {
-            return DATA_CLASS;
+            return DATA_CLASS.map((x, i) => {
+                return {
+                    title: x.name,
+                    subtitle: "",
+                    data: x.class
+                }
+            });
         }
         
         const disciplineFilter:DisciplineClass[] = DATA_CLASS.filter((x:DisciplineClass) => {
             return x.name.toLowerCase().includes(search.toLowerCase());
         });
         if (disciplineFilter.length > 0) {
-            return disciplineFilter;
+            return disciplineFilter.map((x, i) => {
+                return {
+                    title: x.name,
+                    subtitle: "",
+                    data: x.class
+                }
+            });
         }
 
         
@@ -145,7 +170,13 @@ export default function Index() {
             return [];
         });
         if (classFilter.length > 0) {
-            return classFilter;
+            return classFilter.map((x, i) => {
+                return {
+                    title: x.name,
+                    subtitle: "",
+                    data: x.class
+                }
+            });
         }
         
         
@@ -172,70 +203,49 @@ export default function Index() {
             }
             return [];
         });
-        return startFilter;
+        return startFilter.map((x, i) => {
+            return {
+                title: x.name,
+                subtitle: "",
+                data: x.class
+            }
+        });
     }, [startlists, search, groupByClass]);
     
     
-    
-    const renderNoClass = (item:Discipline) => {
+    const renderNoClass = (item:Start) => {
         return(
-            <Collapsible title={item.name} defaultExpanded={!!swimmerId || !!clubId}>
-                {/*<FlatList */}
-                {/*    data={item.starts}*/}
-                {/*    renderItem={({item})=>(*/}
-                {/*        <StartListItem*/}
-                {/*            number={item.rank}*/}
-                {/*            name={item.name}*/}
-                {/*            club={item.club}*/}
-                {/*            class={item.class}*/}
-                {/*            time={item.regTime}*/}
-                {/*            text={"Heat: " + item.heat + ", Bane: " + item.lane}*/}
-                {/*            HC={item.HC !== "" ? `${item.HC} ${parseInt(item.percent)}%` : ""}*/}
-                {/*        />*/}
-                {/*    )}*/}
-                {/*/>*/}
-                {item.starts.map((x:Start, i:number) => (
-                    <StartListItem
-                        number={x.rank}
-                        name={x.name}
-                        club={x.club}
-                        class={x.class}
-                        time={x.regTime}
-                        text={"Heat: " + x.heat + ", Bane: " + x.lane}
-                        HC={x.HC !== "" ? `${x.HC} ${parseInt(x.percent)}%` : ""}
-                    />
-                ))}
-            </Collapsible>
-            
-        );
-    }
-    const renderClass = (item:DisciplineClass, i:number) => {
-        
-        return(
-            <Collapsible title={item.name}>
-                {item.class.map((x:Class, j:number) => (
-                    <CollapsibleSecondary title={x.name}>
-                        {x.starts.map((y:Start, k:number) => (
-                            <StartListItem
-                                number={k}
-                                name={y.name}
-                                club={y.club}
-                                class={""}
-                                time={y.regTime}
-                                text={"Heat: " + y.heat + ", Bane: " + y.lane}
-                                HC={y.HC !== "" ? `${y.HC} ${parseInt(y.percent)}%` : ""}
-                            />
-                        ))}
-                    </CollapsibleSecondary>
-                ))}
-            </Collapsible>
+            <StartListItem
+                number={item.rank}
+                name={item.name}
+                club={item.club}
+                class={item.class}
+                time={item.regTime}
+                text={"Heat: " + item.heat + ", Bane: " + item.lane}
+                HC={item.HC !== "" ? `${item.HC} ${parseInt(item.percent)}%` : ""}
+            />
         );
     };
-
-    const updateCurrentDiscipline = useRef((info:any) => {
-        const topmost:Discipline = info.viewableItems[0].item;
-        setCurrentDiscipline(topmost.name);
-    });
+    const renderClass = (item:Class) => {
+        return(
+            <CollapsibleSecondary title={item.name} defaultExpanded>
+                <FlatList
+                    data={item.starts}
+                    renderItem={({item}) => (
+                        <StartListItem
+                            number={item.rank}
+                            name={item.name}
+                            club={item.club}
+                            class={item.class}
+                            time={item.regTime}
+                            text={"Heat: " + item.heat + ", Bane: " + item.lane}
+                            HC={item.HC !== "" ? `${item.HC} ${parseInt(item.percent)}%` : ""}
+                        />
+                    )}
+                />
+            </CollapsibleSecondary>
+        );
+    };
 
     return (
         <>
@@ -244,28 +254,24 @@ export default function Index() {
                 searchPlaceholder={"Søk i startlister"}
                 onSearchChange={setSearch}
                 isLoading={isLoading}
+                headerButtons={[
+                    {
+                        icon: allExpanded ?  "unfold-less-horizontal" : "unfold-more-horizontal",
+                        onClick: ()=> setAllExpanded(!allExpanded)
+                    },
+                ]}
             />
-            <FloatingTitle text={currentDiscipline}/>
             <FloatingToggle text={"Vis klassevis"} value={groupByClass} onValueChange={setGroupByClass} />
-            
-            {!groupByClass && (
-                <FlatList 
-                    data={DATA_NO_CLASS}
-                    renderItem={({item}) => renderNoClass(item)}
-                    onViewableItemsChanged={updateCurrentDiscipline.current}
-                    contentContainerStyle={{paddingTop: 50, paddingBottom: 100}}
-                />
-            )}
-            {groupByClass && (
-                <FlatList
-                    data={DATA_CLASS_FILTERED}
-                    renderItem={({item, index}) => renderClass(item, index)}
-                    onViewableItemsChanged={updateCurrentDiscipline.current}
-                    contentContainerStyle={{paddingTop: 50, paddingBottom: 100}}
-                />
-            )}
 
-            
+            <ExpandableSectionList
+                data={groupByClass ? DATA_CLASS_FILTERED : DATA_NO_CLASS}
+                renderItem={groupByClass ? renderClass : renderNoClass}
+                allExpanded={allExpanded}
+                showSection
+                defaultSectionTitle={"Ingen startlister enda"}
+                topOffset={50}
+                bottomOffset={100}
+            />
         </>
     );
 }
